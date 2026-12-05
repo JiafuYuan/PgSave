@@ -67,6 +67,11 @@ internal static class Program
             Console.Error.WriteLine($"已拒绝：{ex.Message}");
             return ExitSafety;
         }
+        catch (LockException ex)
+        {
+            Console.Error.WriteLine($"✖ {ex.Message}");
+            return ExitError;
+        }
         catch (PgCommandException ex)
         {
             Console.Error.WriteLine($"✖ {ex.Message}");
@@ -311,6 +316,7 @@ internal static class Program
             return ExitSafety;
         }
 
+        using var gate = new FileLock(FileLock.PathFor(root), "prune").Acquire();
         var (deleted, freed) = new RetentionService().Apply(toDelete, new CliSink(options.Flag("verbose")));
         Console.WriteLine($"✔ 删除 {deleted} 份，释放 {BackupEntry.FormatSize(freed)}");
         return ExitOk;

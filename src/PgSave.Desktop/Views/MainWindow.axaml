@@ -43,6 +43,9 @@
           <Button Classes="nav" Classes.selected="{Binding IsRestorePage}"
                   Command="{Binding NavigateCommand}" CommandParameter="restore"
                   Content="还原" />
+          <Button Classes="nav" Classes.selected="{Binding IsRepositoryPage}"
+                  Command="{Binding NavigateCommand}" CommandParameter="repository"
+                  Content="备份仓库" />
           <Button Classes="nav" Classes.selected="{Binding IsSchedulePage}"
                   Command="{Binding NavigateCommand}" CommandParameter="schedule"
                   Content="定时任务" />
@@ -68,6 +71,9 @@
           </Panel>
           <Panel IsVisible="{Binding IsRestorePage}">
             <views:RestoreView DataContext="{Binding Restore}" />
+          </Panel>
+          <Panel IsVisible="{Binding IsRepositoryPage}">
+            <views:RepositoryView DataContext="{Binding Repository}" />
           </Panel>
           <Panel IsVisible="{Binding IsSchedulePage}">
             <views:ScheduleView DataContext="{Binding Schedule}" />

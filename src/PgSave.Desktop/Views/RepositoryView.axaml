@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PgSave.Desktop.ViewModels"
+             x:Class="PgSave.Desktop.Views.RepositoryView"
+             x:DataType="vm:RepositoryViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="14">
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="h2" Text="备份仓库" />
+            <TextBlock Classes="muted" Text="{Binding SummaryText}" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+            <TextBox Grid.Column="0" Text="{Binding BackupRoot}" Watermark="备份根目录" />
+            <Button Grid.Column="1" Content="浏览" Classes="ghost" Command="{Binding BrowseRootCommand}" />
+            <Button Grid.Column="2" Content="刷新" Classes="ghost" Command="{Binding RefreshCommand}" />
+            <Button Grid.Column="3" Content="打开目录" Classes="ghost" Command="{Binding OpenRootCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="h2" Text="保留策略" />
+            <TextBlock Classes="muted"
+                       Text="规则取并集：满足任意一条即保留；每个库的最新一份永远保留。先预览再执行。" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="10">
+            <StackPanel Grid.Column="0">
+              <TextBlock Classes="label" Text="最近 N 份" />
+              <TextBox Text="{Binding KeepLastText}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock Classes="label" Text="保留天数" />
+              <TextBox Text="{Binding KeepDaysText}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="按天保留" />
+              <TextBox Text="{Binding KeepDailyText}" />
+            </StackPanel>
+            <StackPanel Grid.Column="3">
+              <TextBlock Classes="label" Text="按周保留" />
+              <TextBox Text="{Binding KeepWeeklyText}" />
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+              <TextBlock Classes="label" Text="按月保留" />
+              <TextBox Text="{Binding KeepMonthlyText}" />
+            </StackPanel>
+            <StackPanel Grid.Column="5">
+              <TextBlock Classes="label" Text="按年保留" />
+              <TextBox Text="{Binding KeepYearlyText}" />
+            </StackPanel>
+          </Grid>
+
+          <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+            <Button Content="预览影响" Classes="ghost" Command="{Binding PreviewCommand}" />
+            <Button Grid.Column="1" Content="执行清理" Classes="danger" Command="{Binding ApplyCommand}" />
+            <TextBlock Grid.Column="2" Text="{Binding PlanText}" Classes="muted"
+                       VerticalAlignment="Center" TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+            <TextBlock Classes="h2" Text="备份列表" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Classes="muted" Margin="10,0,0,0" VerticalAlignment="Center"
+                       Text="{Binding SelectedCount, StringFormat='已选 {0} 份'}" />
+            <Button Grid.Column="3" Content="全选" Classes="ghost" Command="{Binding SelectAllCommand}" />
+            <Button Grid.Column="4" Content="清空" Classes="ghost" Command="{Binding ClearSelectionCommand}" Margin="6,0,0,0" />
+            <Button Grid.Column="5" Content="删除选中" Classes="danger" Command="{Binding DeleteSelectedCommand}"
+                    IsEnabled="{Binding CanDeleteSelected}" Margin="10,0,0,0" />
+          </Grid>
+
+          <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False"
+                    CanUserSortColumns="False" Height="270" Margin="0,4,0,0"
+                    IsVisible="{Binding HasItems}">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="选择" Width="68">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:BackupListItem">
+                    <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="数据库" Width="150">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:BackupListItem">
+                    <TextBlock Text="{Binding Database}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="时间" Width="160">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:BackupListItem">
+                    <TextBlock Text="{Binding TimeText}" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="格式" Width="100">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:BackupListItem">
+                    <TextBlock Text="{Binding Format}" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="大小" Width="100">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:BackupListItem">
+                    <TextBlock Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right"
+                               Margin="0,0,12,0" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="状态" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:BackupListItem">
+                    <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <TextBlock Text="该目录下还没有备份，先去「备份」页生成一份。" Classes="muted"
+                     IsVisible="{Binding !HasItems}" />
+
+          <TextBlock Text="{Binding StatusText}" Classes="muted" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

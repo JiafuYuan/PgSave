@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PgSave.Core.Backup;
 using PgSave.Core.Config;
+using PgSave.Core.Execution;
 using PgSave.Core.Manifest;
 using PgSave.Desktop.Services;
 
@@ -192,6 +193,14 @@ public partial class BackupViewModel : ObservableObject
                 catch (OperationCanceledException)
                 {
                     job.Status = "已取消";
+                    break;
+                }
+                catch (LockException ex)
+                {
+                    job.Status = "已中止";
+                    job.Message = ex.Message;
+                    failedCount++;
+                    await Dialogs.AlertAsync("备份目录被占用", ex.Message);
                     break;
                 }
                 catch (Exception ex)

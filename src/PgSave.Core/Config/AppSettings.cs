@@ -24,7 +24,7 @@ public sealed class AppSettings
 
     public RetentionPolicySettings DefaultRetention { get; set; } = new();
 
-    public bool MinimizeToTray { get; set; }
+    public bool MinimizeToTray { get; set; } = true;
 
     public List<ScheduleDefinition> Schedules { get; set; } = new();
 

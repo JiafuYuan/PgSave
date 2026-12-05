@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using PgSave.Desktop.Services;
@@ -24,6 +25,27 @@ public partial class MainWindow : Window
         if (_observed is not null) _observed.CollectionChanged -= OnLogChanged;
         _observed = viewModel.LogLines;
         _observed.CollectionChanged += OnLogChanged;
+    }
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        if (Application.Current is App app && !app.Exiting)
+        {
+            if (app.HasTray && DataContext is MainWindowViewModel { MinimizeToTray: true } viewModel)
+            {
+                // 定时任务依赖进程常驻：关窗口只收进托盘
+                e.Cancel = true;
+                Hide();
+                viewModel.NotifyHiddenToTray();
+                return;
+            }
+
+            base.OnClosing(e);
+            app.Exit();
+            return;
+        }
+
+        base.OnClosing(e);
     }
 
     private void OnLogChanged(object? sender, NotifyCollectionChangedEventArgs e)

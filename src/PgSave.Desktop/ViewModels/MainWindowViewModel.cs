@@ -18,7 +18,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         _settings = AppSettings.Load();
 
-        if (Program.StartPage is { } page && page is "connect" or "backup" or "restore" or "schedule")
+        if (Program.StartPage is { } page && page is "connect" or "backup" or "restore" or "repository" or "schedule")
         {
             _currentPage = page;
         }
@@ -29,6 +29,7 @@ public partial class MainWindowViewModel : ObservableObject
         Backup = new BackupViewModel(Session, _settings, Sink);
         Restore = new RestoreViewModel(Session, _settings, Sink);
         Schedule = new ScheduleViewModel(_settings, Session, Sink);
+        Repository = new RepositoryViewModel(_settings, Sink);
 
         if (Program.AutoConnect)
         {
@@ -86,10 +87,13 @@ public partial class MainWindowViewModel : ObservableObject
 
     public ScheduleViewModel Schedule { get; }
 
+    public RepositoryViewModel Repository { get; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConnectPage))]
     [NotifyPropertyChangedFor(nameof(IsBackupPage))]
     [NotifyPropertyChangedFor(nameof(IsRestorePage))]
+    [NotifyPropertyChangedFor(nameof(IsRepositoryPage))]
     [NotifyPropertyChangedFor(nameof(IsSchedulePage))]
     private string _currentPage = "connect";
 
@@ -109,9 +113,23 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsRestorePage => CurrentPage == "restore";
 
+    public bool IsRepositoryPage => CurrentPage == "repository";
+
     public bool IsSchedulePage => CurrentPage == "schedule";
 
     public string LogToggleText => IsLogVisible ? "隐藏日志" : "显示日志";
+
+    /// <summary>关闭窗口时是否退到托盘（定时任务需要进程常驻）。</summary>
+    public bool MinimizeToTray => _settings.MinimizeToTray;
+
+    private bool _trayHintShown;
+
+    public void NotifyHiddenToTray()
+    {
+        if (_trayHintShown) return;
+        _trayHintShown = true;
+        Sink.Log(LogLevel.Info, "已最小化到系统托盘，定时任务继续运行；托盘右键菜单可退出");
+    }
 
     partial void OnIsLogVisibleChanged(bool value) => OnPropertyChanged(nameof(LogToggleText));
 
