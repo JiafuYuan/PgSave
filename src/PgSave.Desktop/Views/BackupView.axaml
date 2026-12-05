@@ -74,10 +74,10 @@
           <ItemsControl ItemsSource="{Binding Jobs}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:JobItem">
-                <Border BorderBrush="#F0F1F3" BorderThickness="0,0,0,1" Padding="6,9">
+                <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="6,9">
                   <Grid ColumnDefinitions="130,90,110,90,*">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="#4B5563"
+                    <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="{Binding StatusBrush}"
                                VerticalAlignment="Center" />
                     <TextBlock Grid.Column="2" Text="{Binding SizeText}" HorizontalAlignment="Right"
                                VerticalAlignment="Center" />
@@ -95,8 +95,11 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
 
-          <TextBlock Text="还没有任务。勾选数据库后点击「开始备份」，这里会逐库显示进度。"
-                     Classes="muted" IsVisible="{Binding !HasJobs}" />
+          <StackPanel IsVisible="{Binding !HasJobs}" HorizontalAlignment="Center" Spacing="6" Margin="0,18,0,10">
+            <TextBlock Text="▤" FontSize="22" Foreground="#CBD5E1" HorizontalAlignment="Center" />
+            <TextBlock Text="勾选数据库后点击「开始备份」，这里会逐库显示进度"
+                       Classes="muted" HorizontalAlignment="Center" />
+          </StackPanel>
         </StackPanel>
       </Border>
 

@@ -5,121 +5,144 @@
              x:Class="PgSave.Desktop.Views.WorkspaceView"
              x:DataType="vm:MainWindowViewModel">
 
-  <Grid RowDefinitions="Auto,*" RowSpacing="12">
+  <Grid RowDefinitions="Auto,*" RowSpacing="14">
 
-    <!-- 连接条：始终可见，操作区共享这一份连接与勾选 -->
-    <Border Grid.Row="0" Classes="card" Padding="14,12">
-      <StackPanel Spacing="8">
-        <Grid ColumnDefinitions="1.5*,0.55*,1*,0.95*,1.15*,0.9*,Auto,Auto" ColumnSpacing="10">
-          <StackPanel Grid.Column="0">
-            <TextBlock Classes="label" Text="主机" />
-            <TextBox Text="{Binding Connect.Host}" Watermark="127.0.0.1" FontSize="12" />
+    <!-- 连接区：服务器与身份两组字段，用分隔线体现结构 -->
+    <Border Grid.Row="0" Classes="card" Padding="18,15">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+            <StackPanel Width="158">
+              <TextBlock Classes="label" Text="主机" />
+              <TextBox Text="{Binding Connect.Host}" Watermark="127.0.0.1" />
+            </StackPanel>
+            <StackPanel Width="82">
+              <TextBlock Classes="label" Text="端口" />
+              <TextBox Text="{Binding Connect.PortText}" Watermark="5432" />
+            </StackPanel>
+            <StackPanel Width="120">
+              <TextBlock Classes="label" Text="维护库" />
+              <TextBox Text="{Binding Connect.MaintenanceDatabase}" Watermark="postgres" />
+            </StackPanel>
+            <StackPanel Width="104">
+              <TextBlock Classes="label" Text="SSL" />
+              <ComboBox ItemsSource="{Binding Connect.SslModes}" SelectedItem="{Binding Connect.SslMode}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <Border Width="1" Background="#EDF0F5" Margin="4,6,4,0" />
+
+            <StackPanel Width="120">
+              <TextBlock Classes="label" Text="用户名" />
+              <TextBox Text="{Binding Connect.User}" Watermark="postgres" />
+            </StackPanel>
+            <StackPanel Width="156">
+              <TextBlock Classes="label" Text="密码" />
+              <TextBox Text="{Binding Connect.Password}" PasswordChar="●"
+                       RevealPassword="{Binding Connect.ShowPassword}" Watermark="不写入磁盘" />
+            </StackPanel>
           </StackPanel>
-          <StackPanel Grid.Column="1">
-            <TextBlock Classes="label" Text="端口" />
-            <TextBox Text="{Binding Connect.PortText}" Watermark="5432" FontSize="12" />
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+            <Button Content="测试连接" Classes="primary" Command="{Binding Connect.TestConnectionCommand}"
+                    IsEnabled="{Binding Connect.CanTest}" MinWidth="92" />
+            <Button Content="断开" Classes="ghost" Command="{Binding Connect.DisconnectCommand}"
+                    IsVisible="{Binding Connect.IsConnected}" />
           </StackPanel>
-          <StackPanel Grid.Column="2">
-            <TextBlock Classes="label" Text="维护库" />
-            <TextBox Text="{Binding Connect.MaintenanceDatabase}" Watermark="postgres" FontSize="12" />
-          </StackPanel>
-          <StackPanel Grid.Column="3">
-            <TextBlock Classes="label" Text="用户名" />
-            <TextBox Text="{Binding Connect.User}" Watermark="postgres" FontSize="12" />
-          </StackPanel>
-          <StackPanel Grid.Column="4">
-            <TextBlock Classes="label" Text="密码" />
-            <TextBox Text="{Binding Connect.Password}" PasswordChar="●"
-                     RevealPassword="{Binding Connect.ShowPassword}" FontSize="12" Watermark="不写盘" />
-          </StackPanel>
-          <StackPanel Grid.Column="5">
-            <TextBlock Classes="label" Text="SSL" />
-            <ComboBox ItemsSource="{Binding Connect.SslModes}" SelectedItem="{Binding Connect.SslMode}"
-                      HorizontalAlignment="Stretch" FontSize="12" />
-          </StackPanel>
-          <Button Grid.Column="6" Content="测试连接" Classes="primary" VerticalAlignment="Bottom"
-                  Command="{Binding Connect.TestConnectionCommand}" IsEnabled="{Binding Connect.CanTest}" />
-          <Button Grid.Column="7" Content="断开" Classes="ghost" VerticalAlignment="Bottom"
-                  Command="{Binding Connect.DisconnectCommand}" IsVisible="{Binding Connect.IsConnected}" />
         </Grid>
 
         <Grid ColumnDefinitions="Auto,*,Auto">
-          <CheckBox Content="显示密码" IsChecked="{Binding Connect.ShowPassword}" FontSize="11" />
+          <CheckBox Content="显示密码" IsChecked="{Binding Connect.ShowPassword}" FontSize="11.5" />
           <TextBlock Grid.Column="1" Text="{Binding Connect.StatusText}" Classes="muted"
-                     Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          <TextBlock Grid.Column="2" Text="{Binding Connect.ToolsText}" Classes="muted"
-                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                     Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="2" Text="{Binding Connect.ToolsText}" Classes="muted" FontSize="11"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="440" />
         </Grid>
       </StackPanel>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="392,*" ColumnSpacing="12">
+    <Grid Grid.Row="1" ColumnDefinitions="400,*" ColumnSpacing="14">
 
-      <!-- 数据库勾选：备份 / 还原 / 定时都读这里 -->
-      <Border Grid.Column="0" Classes="card">
-        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
-          <Grid ColumnDefinitions="Auto,*,Auto">
+      <!-- 数据库勾选 -->
+      <Border Grid.Column="0" Classes="card" Padding="16,14">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
+
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
             <TextBlock Classes="h2" Text="数据库" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Classes="muted" Margin="8,0,0,0" VerticalAlignment="Center"
-                       Text="{Binding Connect.TotalCount, StringFormat='共 {0} 个'}" />
-            <Button Grid.Column="2" Content="刷新" Classes="ghost" FontSize="11" Padding="10,4"
-                    Command="{Binding Connect.RefreshDatabasesCommand}"
+            <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="999" Padding="8,1"
+                    Margin="8,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Connect.TotalCount}" FontSize="11" Foreground="#64748B" />
+            </Border>
+            <Button Grid.Column="3" Content="刷新" Classes="ghost" MinHeight="26" Padding="10,3"
+                    FontSize="11.5" Command="{Binding Connect.RefreshDatabasesCommand}"
                     IsEnabled="{Binding Connect.CanRefresh}" />
           </Grid>
 
           <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-            <TextBox Text="{Binding Connect.FilterText}" Watermark="搜索数据库…" FontSize="12" />
-            <Button Grid.Column="1" Content="全选" Classes="ghost" FontSize="11" Padding="8,4"
-                    Command="{Binding Connect.SelectAllCommand}" />
-            <Button Grid.Column="2" Content="反选" Classes="ghost" FontSize="11" Padding="8,4"
-                    Command="{Binding Connect.InvertSelectionCommand}" />
+            <TextBox Text="{Binding Connect.FilterText}" Watermark="搜索数据库…" />
+            <Button Grid.Column="1" Content="全选" Classes="ghost" MinHeight="28" Padding="9,3"
+                    FontSize="11.5" Command="{Binding Connect.SelectAllCommand}" />
+            <Button Grid.Column="2" Content="反选" Classes="ghost" MinHeight="28" Padding="9,3"
+                    FontSize="11.5" Command="{Binding Connect.InvertSelectionCommand}" />
           </Grid>
 
-          <DataGrid Grid.Row="2" ItemsSource="{Binding Connect.VisibleDatabases}" AutoGenerateColumns="False"
-                    CanUserSortColumns="False" IsVisible="{Binding Connect.HasDatabases}" FontSize="12">
-            <DataGrid.Columns>
-              <DataGridTemplateColumn Header="选择" Width="68">
-                <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate x:DataType="vm:DatabaseItem">
-                    <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center"
-                              VerticalAlignment="Center" />
-                  </DataTemplate>
-                </DataGridTemplateColumn.CellTemplate>
-              </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="库名" Width="*">
-                <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate x:DataType="vm:DatabaseItem">
-                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="6,0,0,0"
-                               TextTrimming="CharacterEllipsis" />
-                  </DataTemplate>
-                </DataGridTemplateColumn.CellTemplate>
-              </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="大小" Width="86">
-                <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate x:DataType="vm:DatabaseItem">
-                    <TextBlock Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right"
-                               Margin="0,0,8,0" />
-                  </DataTemplate>
-                </DataGridTemplateColumn.CellTemplate>
-              </DataGridTemplateColumn>
-            </DataGrid.Columns>
-          </DataGrid>
+          <Border Grid.Row="3" BorderBrush="#EDF0F5" BorderThickness="1" CornerRadius="10"
+                  ClipToBounds="True" IsVisible="{Binding Connect.HasDatabases}"
+                  VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+            <DataGrid ItemsSource="{Binding Connect.VisibleDatabases}" AutoGenerateColumns="False"
+                      CanUserSortColumns="False" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+              <DataGrid.Columns>
+                <DataGridTemplateColumn Header="选择" Width="76">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:DatabaseItem">
+                      <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="库名" Width="*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:DatabaseItem">
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="大小" Width="86">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:DatabaseItem">
+                      <TextBlock Text="{Binding SizeText}" VerticalAlignment="Center"
+                                 HorizontalAlignment="Right" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+          </Border>
 
-          <TextBlock Grid.Row="2" Text="{Binding Connect.EmptyHint}" Classes="muted"
-                     IsVisible="{Binding Connect.IsEmpty}" Margin="4,12,0,0" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="3" Text="{Binding Connect.EmptyHint}" Classes="muted"
+                     IsVisible="{Binding Connect.IsEmpty}" Margin="2,14,0,0" TextWrapping="Wrap" />
 
-          <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,*">
+          <Border Grid.Row="2" Classes="flat" IsVisible="{Binding Connect.HasNoSelection}"
+                  Padding="10,6">
+            <TextBlock Text="勾选数据库后，右侧的备份 / 还原 / 定时都会使用这里的勾选"
+                       Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+          </Border>
+
+          <Grid Grid.Row="4" ColumnDefinitions="Auto,Auto,Auto,*">
             <TextBlock Classes="muted" Text="已勾选" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{Binding Connect.SelectedCount}" FontWeight="SemiBold"
-                       Foreground="#1D4ED8" VerticalAlignment="Center" Margin="4,0,0,0" />
-            <TextBlock Grid.Column="2" Classes="muted" Text="个库" VerticalAlignment="Center" Margin="2,0,0,0" />
+            <TextBlock Grid.Column="1" Text="{Binding Connect.SelectedCount}" FontSize="13"
+                       FontWeight="SemiBold" Foreground="#1D4ED8" VerticalAlignment="Center" Margin="5,0,0,0" />
+            <TextBlock Grid.Column="2" Classes="muted" Text="个库" VerticalAlignment="Center" Margin="3,0,0,0" />
+            <TextBlock Grid.Column="3" Classes="muted" FontSize="11" HorizontalAlignment="Right"
+                       VerticalAlignment="Center" Text="备份 / 还原 / 定时共用" />
           </Grid>
         </Grid>
       </Border>
 
-      <!-- 操作区：同一个页面内分区，不再跳页 -->
-      <Border Grid.Column="1" Classes="card" Padding="6,10,6,6">
-        <TabControl SelectedIndex="{Binding SelectedTabIndex}" Padding="0">
+      <!-- 操作区 -->
+      <Border Grid.Column="1" Classes="card" Padding="14,10,14,14">
+        <TabControl SelectedIndex="{Binding SelectedTabIndex}">
           <TabItem Header="备份">
             <views:BackupView DataContext="{Binding Backup}" />
           </TabItem>

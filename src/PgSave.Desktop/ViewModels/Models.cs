@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PgSave.Core.Manifest;
 using PgSave.Core.Postgres;
@@ -98,4 +99,16 @@ public partial class JobItem : ObservableObject
     private string _message = string.Empty;
 
     public bool HasMessage => !string.IsNullOrEmpty(Message);
+
+    /// <summary>状态文字用颜色区分：完成绿、失败红、进行中蓝、跳过灰。</summary>
+    public IBrush StatusBrush => Status switch
+    {
+        "完成" => Brush.Parse("#0E9F6E"),
+        "失败" or "已中止" => Brush.Parse("#DC2626"),
+        "部分完成" or "已拒绝" or "校验失败" or "已阻止" => Brush.Parse("#B45309"),
+        "运行中" or "还原中" or "检查中" => Brush.Parse("#1D4ED8"),
+        _ => Brush.Parse("#8A94A6"),
+    };
+
+    partial void OnStatusChanged(string value) => OnPropertyChanged(nameof(StatusBrush));
 }

@@ -21,14 +21,22 @@
                     VerticalAlignment="Bottom" />
           </Grid>
 
-          <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2,0,0">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,2,0,0">
             <TextBlock Classes="muted" Text="{Binding StatusText}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Content="全选" Classes="ghost" Command="{Binding SelectAllCommand}" />
-            <Button Grid.Column="2" Content="清空" Classes="ghost" Command="{Binding ClearSelectionCommand}" Margin="6,0,0,0" />
+            <TextBlock Grid.Column="1" Text="目标库后缀" Classes="muted" VerticalAlignment="Center" Margin="8,0,6,0" />
+            <TextBox Grid.Column="2" Text="{Binding TargetSuffix}" Width="104" FontSize="11.5" MinHeight="28" />
+            <Button Grid.Column="3" Content="应用" Classes="ghost" MinHeight="28" Padding="9,3"
+                    FontSize="11.5" Margin="6,0,0,0" Command="{Binding ApplySuffixCommand}" />
+            <Button Grid.Column="4" Content="全选" Classes="ghost" MinHeight="28" Padding="9,3"
+                    FontSize="11.5" Margin="12,0,0,0" Command="{Binding SelectAllCommand}" />
+            <Button Grid.Column="5" Content="清空" Classes="ghost" MinHeight="28" Padding="9,3"
+                    FontSize="11.5" Margin="6,0,0,0" Command="{Binding ClearSelectionCommand}" />
+            <TextBlock Grid.Column="6" Text="{Binding SelectedBackupCount, StringFormat='已选 {0}'}"
+                       Classes="muted" VerticalAlignment="Center" Margin="10,0,0,0" />
           </Grid>
 
           <DataGrid ItemsSource="{Binding Backups}" AutoGenerateColumns="False"
-                    CanUserSortColumns="False" Height="204" Margin="0,4,0,0" IsVisible="{Binding HasBackups}">
+                    CanUserSortColumns="False" Height="180" Margin="0,4,0,0" IsVisible="{Binding HasBackups}">
             <DataGrid.Columns>
               <DataGridTemplateColumn Header="选择" Width="68">
                 <DataGridTemplateColumn.CellTemplate>
@@ -44,7 +52,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="时间" Width="150">
+              <DataGridTemplateColumn Header="时间" Width="176">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
                     <TextBlock Text="{Binding TimeText}" VerticalAlignment="Center" />
@@ -116,15 +124,7 @@
             </StackPanel>
           </Grid>
 
-          <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8">
-            <TextBlock Text="目标库命名后缀" Classes="muted" VerticalAlignment="Center" />
-            <TextBox Grid.Column="1" Text="{Binding TargetSuffix}" Width="120" FontSize="12" />
-            <Button Grid.Column="2" Content="应用到列表" Classes="ghost" Command="{Binding ApplySuffixCommand}" />
-            <TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center"
-                       Text="也可以直接在上表的「目标库」列里逐条改名" />
-          </Grid>
-
-          <WrapPanel ItemWidth="230">
+          <WrapPanel ItemWidth="205">
             <CheckBox Content="先清理同名对象（--clean）" IsChecked="{Binding Clean}" FontSize="12" Margin="0,0,12,6" />
             <CheckBox Content="重建目标库（危险）" IsChecked="{Binding DropDatabase}" FontSize="12" Margin="0,0,12,6" />
             <CheckBox Content="不还原属主（--no-owner）" IsChecked="{Binding NoOwner}" FontSize="12" Margin="0,0,12,6" />
@@ -154,11 +154,11 @@
           <ItemsControl ItemsSource="{Binding Jobs}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:JobItem">
-                <Border BorderBrush="#F0F1F3" BorderThickness="0,0,0,1" Padding="6,9">
+                <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="6,9">
                   <Grid ColumnDefinitions="260,90,90,*">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="#4B5563"
+                    <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="{Binding StatusBrush}"
                                VerticalAlignment="Center" />
                     <TextBlock Grid.Column="2" Text="{Binding DurationText}" HorizontalAlignment="Right"
                                VerticalAlignment="Center" />
@@ -173,8 +173,11 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
 
-          <TextBlock Text="勾选备份并设置目标库名后点击「开始还原」。目标库非空时会先让你确认。"
-                     Classes="muted" IsVisible="{Binding !HasJobs}" />
+          <StackPanel IsVisible="{Binding !HasJobs}" HorizontalAlignment="Center" Spacing="6" Margin="0,18,0,10">
+            <TextBlock Text="▤" FontSize="22" Foreground="#CBD5E1" HorizontalAlignment="Center" />
+            <TextBlock Text="勾选备份并设置目标库名后点击「开始还原」，目标库非空时会先让你确认"
+                       Classes="muted" HorizontalAlignment="Center" />
+          </StackPanel>
         </StackPanel>
       </Border>
 

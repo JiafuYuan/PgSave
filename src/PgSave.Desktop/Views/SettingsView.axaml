@@ -5,7 +5,7 @@
              x:DataType="vm:SettingsViewModel">
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="12" MaxWidth="820" HorizontalAlignment="Left">
+    <StackPanel Spacing="12" MaxWidth="780" HorizontalAlignment="Stretch">
 
       <Border Classes="card">
         <StackPanel Spacing="14">
@@ -77,7 +77,7 @@
             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RepositoryUrl}" VerticalAlignment="Center" />
           </Grid>
 
-          <TextBlock Classes="muted" TextWrapping="Wrap"
+          <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="11.5"
                      Text="密码不会写入配置文件；需要免交互时使用环境变量 PGPASSWORD 或 ~/.pgpass。" />
         </StackPanel>
       </Border>

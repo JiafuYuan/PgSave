@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -109,6 +110,9 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _appVersion = $"v{AppInfo.Version}";
 
+    /// <summary>顶栏状态圆点：绿色=已连接，灰色=未连接。</summary>
+    public IBrush ConnectionDotBrush => Session.IsReady ? Brush.Parse("#0E9F6E") : Brush.Parse("#CBD5E1");
+
     public bool IsWorkspace => CurrentPage == "workspace";
 
     public bool IsSettings => CurrentPage == "settings";
@@ -148,6 +152,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (!Session.IsReady)
         {
             ConnectionStatus = "未连接";
+            OnPropertyChanged(nameof(ConnectionDotBrush));
             return;
         }
 
@@ -160,6 +165,7 @@ public partial class MainWindowViewModel : ObservableObject
             parts.Add($"已选 {Session.SelectedDatabases.Count} 个库");
 
         ConnectionStatus = string.Join(" · ", parts);
+        OnPropertyChanged(nameof(ConnectionDotBrush));
     }
 
     /// <summary>设置页保存后，把目录同步给各操作页并刷新列表。</summary>

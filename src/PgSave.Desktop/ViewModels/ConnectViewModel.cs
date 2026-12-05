@@ -27,7 +27,7 @@ public partial class ConnectViewModel : ObservableObject
         _portText = settings.LastConnection.Port.ToString();
         _user = settings.LastConnection.User;
         _maintenanceDatabase = settings.LastConnection.MaintenanceDatabase;
-        _sslMode = settings.LastConnection.SslMode;
+        _sslMode = string.IsNullOrEmpty(settings.LastConnection.SslMode) ? "默认" : settings.LastConnection.SslMode;
         _pgBinDirectory = settings.PgBinDirectory ?? string.Empty;
 
         TryAutoDetectTools(quiet: true);
@@ -83,6 +83,7 @@ public partial class ConnectViewModel : ObservableObject
     private string _filterText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoSelection))]
     private int _selectedCount;
 
     [ObservableProperty]
@@ -97,7 +98,7 @@ public partial class ConnectViewModel : ObservableObject
 
     public ObservableCollection<string> SslModes { get; } = new()
     {
-        string.Empty, "disable", "allow", "prefer", "require", "verify-ca", "verify-full",
+        "默认", "disable", "allow", "prefer", "require", "verify-ca", "verify-full",
     };
 
     public bool CanTest => !IsBusy;
@@ -107,6 +108,8 @@ public partial class ConnectViewModel : ObservableObject
     public bool HasDatabases => TotalCount > 0;
 
     public bool IsEmpty => TotalCount == 0;
+
+    public bool HasNoSelection => SelectedCount == 0;
 
     public string EmptyHint => IsConnected
         ? "实例上没有可访问的数据库（检查该用户的 CONNECT 权限）"
@@ -261,7 +264,7 @@ public partial class ConnectViewModel : ObservableObject
             User = User.Trim(),
             Password = Password,
             MaintenanceDatabase = string.IsNullOrWhiteSpace(MaintenanceDatabase) ? "postgres" : MaintenanceDatabase.Trim(),
-            SslMode = SslMode,
+            SslMode = SslDisplayToValue(SslMode),
         };
     }
 
@@ -273,7 +276,7 @@ public partial class ConnectViewModel : ObservableObject
             Port = int.TryParse(PortText, out var port) ? port : 5432,
             User = User.Trim(),
             MaintenanceDatabase = MaintenanceDatabase,
-            SslMode = SslMode,
+            SslMode = SslDisplayToValue(SslMode),
         };
         _settings.PgBinDirectory = NullIfEmpty(PgBinDirectory);
         _settings.Save();
@@ -303,6 +306,9 @@ public partial class ConnectViewModel : ObservableObject
         SelectedCount = Databases.Count(item => item.IsSelected);
         _session.SetSelection(Databases.Where(item => item.IsSelected).Select(item => item.Name));
     }
+
+    private static string SslDisplayToValue(string? display) =>
+        string.IsNullOrEmpty(display) || display == "默认" ? string.Empty : display;
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
