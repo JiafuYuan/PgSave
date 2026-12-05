@@ -1,5 +1,7 @@
 # PgSave
 
+[![ci](https://github.com/JiafuYuan/PgSave/actions/workflows/ci.yml/badge.svg)](https://github.com/JiafuYuan/PgSave/actions/workflows/ci.yml)
+
 跨平台 PostgreSQL 备份 / 还原工具。Windows 与 Linux 桌面端，基于 .NET 10 + Avalonia；附带一个可放进 cron / 计划任务的命令行版本。
 
 核心思路：**备份不是一个裸 dump 文件，而是一个自描述备份包**——数据文件旁边恒有一份 `manifest.json`，记录 SHA-256、大小、耗时、服务端版本、完整命令与状态。于是「这份备份能不能用」「是谁在什么时候用什么参数备的」都能自证，还原前还能先校验再动手。
@@ -13,8 +15,10 @@
 | 还原 | 从备份仓库勾选多份备份 → 逐条映射目标库名 → 还原；支持先清理、重建库、并行 |
 | 完整性校验 | 备份完成即算 SHA-256；还原前自动校验，不一致直接中止 |
 | 目标服务器 | 可还原到当前连接，也可指定另一台（迁移场景） |
-| 定时备份 | 应用内常驻调度（每天 / 每周 / 每 N 小时）；另提供 CLI 供系统级计划任务调用 |
+| 备份仓库 | 磁盘占用与按库统计；保留策略先预览再执行；勾选删除单份备份（全部二次确认） |
+| 定时备份 | 应用内常驻调度（每天 / 每周 / 每 N 小时），关窗口收进托盘仍继续运行；另提供 CLI 供系统级计划任务调用 |
 | 保留策略 | 每个库「最近 N 份 + 天数窗口 + 日/周/月/年快照」取并集，最新一份永远保留 |
+| 并发保护 | 备份根目录级进程锁，桌面端与计划任务同时触发时会互相等待/拒绝，避免写坏同一份备份 |
 | 安全闸门 | 目标库非空必须显式确认；重建数据库二次确认；密码不落盘、不进命令行 |
 
 ## 界面
@@ -30,6 +34,10 @@
 还原：勾选备份包、改名目标库、选择覆盖策略，危险操作会二次确认。
 
 ![还原](docs/screenshots/restore.png)
+
+备份仓库：磁盘占用一目了然，保留策略先预览再执行，也可以勾选直接删。
+
+![备份仓库](docs/screenshots/repository.png)
 
 ## 安装
 
@@ -69,7 +77,8 @@ dotnet run --project src/PgSave.Cli -- --help  # 命令行
 2. **勾选**：在数据库列表里勾选要处理的库；勾选结果会被「备份」「还原」「定时任务」三页共用。
 3. **备份**：选输出目录、格式、压缩、并行度 → 「开始备份」。任务区逐库显示状态、体积与耗时。
 4. **还原**：选备份目录 → 刷新 → 勾选备份 → 确认目标库名 → 「开始还原」。目标库非空时会弹确认。
-5. **定时**：新建任务，选频率与数据库 → 保存。应用运行期间到点自动执行。
+5. **备份仓库**：看磁盘占用与按库统计 → 填保留策略 → 「预览影响」 → 「执行清理」；也可以勾选单份备份直接删。
+6. **定时**：新建任务，选频率与数据库 → 保存。应用运行期间到点自动执行；关窗口会收进托盘继续跑，托盘菜单可退出。
 
 ## 备份格式与版本兼容
 
@@ -98,9 +107,9 @@ dotnet run --project src/PgSave.Cli -- --help  # 命令行
 
 ## 定时备份
 
-**应用内调度**：任务保存在 `%APPDATA%\PgSave\settings.json`（Linux 为 `~/.config/PgSave`）。应用需要保持运行——关闭窗口时选择最小化即可继续计时。
+**应用内调度**：任务保存在 `%APPDATA%\PgSave\settings.json`（Linux 为 `~/.config/PgSave`）。关闭窗口会**收进系统托盘继续计时**，托盘右键菜单里可以「显示主窗口 / 立即备份当前勾选 / 退出」。托盘不可用的桌面环境下关闭窗口即退出，此时请改用下面的 CLI 方案。
 
-**系统级计划任务**：不依赖应用开启，调用 CLI。
+**系统级计划任务**：不依赖应用开启，调用 CLI。桌面端与计划任务共用同一把目录锁，即使同时触发也不会写坏同一份备份（后到者会提示目录被占用）。
 
 Windows（任务计划程序）：
 
@@ -184,15 +193,17 @@ backups/
 
 ```
 PgSave.sln
+.github/workflows/ci.yml  两平台构建 + 测试 + 单文件发布
 src/
-  PgSave.Core/      引擎（无 UI 依赖）：工具定位、进程封装、备份/还原、清单、保留策略、调度
-  PgSave.Desktop/   Avalonia 桌面端（MVVM，CommunityToolkit.Mvvm）
+  PgSave.Core/      引擎（无 UI 依赖）：工具定位、进程封装、备份/还原、清单、保留策略、调度、并发锁
+  PgSave.Desktop/   Avalonia 桌面端（MVVM，CommunityToolkit.Mvvm），Assets 下为生成的图标
   PgSave.Cli/       命令行薄壳，复用同一个 Core
 tests/
-  PgSave.Core.Tests/  39 项单元测试（命令构建、保留策略、调度计算、清单读写）
+  PgSave.Core.Tests/  45 项单元测试（命令构建、保留策略、调度计算、清单读写、并发锁）
 scripts/
   publish-win.ps1 / publish-linux.sh   单文件发布
   e2e-temp-cluster.sh                  用临时集群跑端到端
+  make-icon.py                         生成多尺寸 ICO
 ```
 
 ## 开发
@@ -204,6 +215,8 @@ dotnet publish src/PgSave.Desktop -c Release -r win-x64 --self-contained \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist/win
 ```
 
+CI（`.github/workflows/ci.yml`）在每次 push / PR 上跑：Windows 与 Linux 各构建一次并跑单测，随后分别产出 `win-x64`、`linux-x64` 的自包含单文件并上传为 artifact。
+
 Linux 上发布建议在 Linux 机器执行（原生库按目标平台构建）。Linux 若中文显示为方块，安装字体：`sudo apt install fonts-noto-cjk`。
 
 ## 已知边界
@@ -212,6 +225,7 @@ Linux 上发布建议在 Linux 机器执行（原生库按目标平台构建）�
 - `plain` 格式不支持逐对象清理与筛选，需要干净还原请用「重建数据库」。
 - 进度是按输出体积估算的（`pg_dump` 不提供百分比），显示「已写入 / 耗时」而非假精确。
 - 密码不保存；需要免交互时用 `PGPASSWORD` 或 `~/.pgpass`。
+- 应用内定时任务依赖进程常驻；若托盘不可用（某些精简桌面环境），关闭窗口会直接退出，此时请改用 CLI + 系统计划任务。
 
 ## License
 

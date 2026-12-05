@@ -1,0 +1,114 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_VERSION: "10.0.x"
+
+jobs:
+  test:
+    name: build & test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Cache NuGet
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Build.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore PgSave.sln
+
+      - name: Build
+        run: dotnet build PgSave.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/PgSave.Core.Tests/PgSave.Core.Tests.csproj -c Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: "**/test-results.trx"
+          if-no-files-found: ignore
+
+  publish:
+    name: publish ${{ matrix.runtime }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            runtime: win-x64
+          - os: ubuntu-latest
+            runtime: linux-x64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Cache NuGet
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Build.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Publish desktop
+        run: >
+          dotnet publish src/PgSave.Desktop/PgSave.Desktop.csproj
+          -c Release -r ${{ matrix.runtime }} --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none
+          -o dist/${{ matrix.runtime }}
+
+      - name: Publish CLI
+        run: >
+          dotnet publish src/PgSave.Cli/PgSave.Cli.csproj
+          -c Release -r ${{ matrix.runtime }} --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none
+          -o dist/${{ matrix.runtime }}/cli
+
+      - name: Make Linux binaries executable
+        if: runner.os == 'Linux'
+        run: chmod +x dist/${{ matrix.runtime }}/PgSave dist/${{ matrix.runtime }}/cli/pgsave
+
+      - name: Smoke test binary (best effort)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: ./dist/${{ matrix.runtime }}/PgSave.exe --smoke
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PgSave-${{ matrix.runtime }}
+          path: dist/${{ matrix.runtime }}/**
+          if-no-files-found: error
