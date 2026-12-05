@@ -37,6 +37,9 @@ public partial class BackupViewModel : ObservableObject
         _selectedPlainCompression = settings.DefaultPlainCompression;
         _jobsText = settings.DefaultJobs.ToString();
 
+        // 任务增删都要通知空状态，否则「还没有任务」的提示会一直挂在列表下面
+        Jobs.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasJobs));
+
         _session.SelectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(DatabasesText));
@@ -125,7 +128,6 @@ public partial class BackupViewModel : ObservableObject
 
         IsBusy = true;
         Jobs.Clear();
-        OnPropertyChanged(nameof(HasJobs));
         _cts = new CancellationTokenSource();
         var startedAt = DateTimeOffset.Now;
         var okCount = 0;

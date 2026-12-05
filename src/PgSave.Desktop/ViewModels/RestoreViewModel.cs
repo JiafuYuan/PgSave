@@ -29,6 +29,8 @@ public partial class RestoreViewModel : ObservableObject
 
         _session.ConnectionChanged += (_, _) => OnPropertyChanged(nameof(CanRestore));
 
+        Jobs.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasJobs));
+
         // 打开应用时就加载已有备份，少一次点击
         Avalonia.Threading.Dispatcher.UIThread.Post(async () => await RefreshAsync());
     }
@@ -122,6 +124,8 @@ public partial class RestoreViewModel : ObservableObject
             var entries = await Task.Run(() => repository.LoadAll());
             var previous = Backups.Where(item => item.IsSelected).Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
 
+            // 先解绑旧行，避免反复刷新时事件订阅把旧对象留在内存里
+            foreach (var item in Backups) item.PropertyChanged -= OnBackupItemChanged;
             Backups.Clear();
             foreach (var entry in entries)
             {
