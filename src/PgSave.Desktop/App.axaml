@@ -98,6 +98,20 @@
       <Setter Property="BorderThickness" Value="0" />
     </Style>
 
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Padding" Value="16,6" />
+      <Setter Property="Foreground" Value="#4B5563" />
+    </Style>
+    <Style Selector="TabItem:selected">
+      <Setter Property="Foreground" Value="#1D4ED8" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TabItem:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="#F3F4F6" />
+    </Style>
+
     <Style Selector="DataGrid">
       <Setter Property="Background" Value="White" />
       <Setter Property="BorderBrush" Value="#E4E6EB" />

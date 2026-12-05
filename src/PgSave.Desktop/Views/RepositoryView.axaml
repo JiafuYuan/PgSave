@@ -80,7 +80,7 @@
           </Grid>
 
           <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False"
-                    CanUserSortColumns="False" Height="270" Margin="0,4,0,0"
+                    CanUserSortColumns="False" Height="236" Margin="0,4,0,0"
                     IsVisible="{Binding HasItems}">
             <DataGrid.Columns>
               <DataGridTemplateColumn Header="选择" Width="68">

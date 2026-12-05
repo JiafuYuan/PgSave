@@ -18,10 +18,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         _settings = AppSettings.Load();
 
-        if (Program.StartPage is { } page && page is "connect" or "backup" or "restore" or "repository" or "schedule")
-        {
-            _currentPage = page;
-        }
+        if (Program.StartPage == "settings") _currentPage = "settings";
 
         Sink = new UiProgressSink(LogLines);
 
@@ -30,6 +27,12 @@ public partial class MainWindowViewModel : ObservableObject
         Restore = new RestoreViewModel(Session, _settings, Sink);
         Schedule = new ScheduleViewModel(_settings, Session, Sink);
         Repository = new RepositoryViewModel(_settings, Sink);
+        Settings = new SettingsViewModel(_settings, ApplySettingsChange);
+
+        if (Program.StartTab is { } tab) _selectedTabIndex = tab;
+
+        Session.ConnectionChanged += (_, _) => UpdateConnectionStatus();
+        Session.SelectionChanged += (_, _) => UpdateConnectionStatus();
 
         if (Program.AutoConnect)
         {
@@ -45,9 +48,6 @@ public partial class MainWindowViewModel : ObservableObject
                 }
             });
         }
-
-        Session.ConnectionChanged += (_, _) => UpdateConnectionStatus();
-        Session.SelectionChanged += (_, _) => UpdateConnectionStatus();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         _timer.Tick += async (_, _) =>
@@ -85,37 +85,33 @@ public partial class MainWindowViewModel : ObservableObject
 
     public RestoreViewModel Restore { get; }
 
-    public ScheduleViewModel Schedule { get; }
-
     public RepositoryViewModel Repository { get; }
 
+    public ScheduleViewModel Schedule { get; }
+
+    public SettingsViewModel Settings { get; }
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsConnectPage))]
-    [NotifyPropertyChangedFor(nameof(IsBackupPage))]
-    [NotifyPropertyChangedFor(nameof(IsRestorePage))]
-    [NotifyPropertyChangedFor(nameof(IsRepositoryPage))]
-    [NotifyPropertyChangedFor(nameof(IsSchedulePage))]
-    private string _currentPage = "connect";
+    [NotifyPropertyChangedFor(nameof(IsWorkspace))]
+    [NotifyPropertyChangedFor(nameof(IsSettings))]
+    private string _currentPage = "workspace";
+
+    [ObservableProperty]
+    private int _selectedTabIndex;
 
     [ObservableProperty]
     private string _connectionStatus = "未连接";
 
+    // 日志默认收起，把垂直空间留给主操作
     [ObservableProperty]
-    // 日志默认收起，把垂直空间留给主操作；顶部「显示日志」随时展开
     private bool _isLogVisible;
 
     [ObservableProperty]
     private string _appVersion = $"v{AppInfo.Version}";
 
-    public bool IsConnectPage => CurrentPage == "connect";
+    public bool IsWorkspace => CurrentPage == "workspace";
 
-    public bool IsBackupPage => CurrentPage == "backup";
-
-    public bool IsRestorePage => CurrentPage == "restore";
-
-    public bool IsRepositoryPage => CurrentPage == "repository";
-
-    public bool IsSchedulePage => CurrentPage == "schedule";
+    public bool IsSettings => CurrentPage == "settings";
 
     public string LogToggleText => IsLogVisible ? "隐藏日志" : "显示日志";
 
@@ -134,10 +130,10 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnIsLogVisibleChanged(bool value) => OnPropertyChanged(nameof(LogToggleText));
 
     [RelayCommand]
-    private void Navigate(string? page)
-    {
-        if (page is not null) CurrentPage = page;
-    }
+    private void ShowSettings() => CurrentPage = "settings";
+
+    [RelayCommand]
+    private void ShowWorkspace() => CurrentPage = "workspace";
 
     [RelayCommand]
     private void ToggleLog() => IsLogVisible = !IsLogVisible;
@@ -145,10 +141,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ClearLog() => LogLines.Clear();
 
-    private void SetConnectionStatus(string status)
-    {
-        ConnectionStatus = status;
-    }
+    private void SetConnectionStatus(string status) => ConnectionStatus = status;
 
     private void UpdateConnectionStatus()
     {
@@ -167,5 +160,18 @@ public partial class MainWindowViewModel : ObservableObject
             parts.Add($"已选 {Session.SelectedDatabases.Count} 个库");
 
         ConnectionStatus = string.Join(" · ", parts);
+    }
+
+    /// <summary>设置页保存后，把目录同步给各操作页并刷新列表。</summary>
+    private void ApplySettingsChange()
+    {
+        Backup.BackupRoot = _settings.BackupRoot;
+        Restore.BackupRoot = _settings.BackupRoot;
+        Repository.BackupRoot = _settings.BackupRoot;
+
+        _ = Restore.RefreshCommand.ExecuteAsync(null);
+        _ = Repository.RefreshCommand.ExecuteAsync(null);
+
+        Sink.Log(LogLevel.Info, $"设置已更新：备份目录 {_settings.BackupRoot}");
     }
 }

@@ -13,14 +13,6 @@ namespace PgSave.Desktop.ViewModels;
 /// <summary>备份页：继承勾选结果，选格式/压缩/目录，逐库执行并显示进度。</summary>
 public partial class BackupViewModel : ObservableObject
 {
-    private static readonly (string Text, BackupFormat Format)[] FormatOptions =
-    {
-        ("custom（单文件归档，推荐）", BackupFormat.Custom),
-        ("directory（目录，可并行）", BackupFormat.Directory),
-        ("plain（纯 SQL 文本）", BackupFormat.Plain),
-        ("tar（归档）", BackupFormat.Tar),
-    };
-
     private readonly AppSession _session;
     private readonly AppSettings _settings;
     private readonly UiProgressSink _sink;
@@ -34,6 +26,7 @@ public partial class BackupViewModel : ObservableObject
         _sink = sink;
 
         _backupRoot = settings.BackupRoot;
+        _selectedFormat = OptionsCatalog.TextOf(BackupFormats.Parse(settings.DefaultFormat));
         _selectedCompression = settings.DefaultCompression;
         _selectedPlainCompression = settings.DefaultPlainCompression;
         _jobsText = settings.DefaultJobs.ToString();
@@ -57,7 +50,7 @@ public partial class BackupViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDirectoryFormat))]
     [NotifyPropertyChangedFor(nameof(IsPlainFormat))]
-    private string _selectedFormat = FormatOptions[0].Text;
+    private string _selectedFormat = OptionsCatalog.TextOf(BackupFormat.Custom);
 
     [ObservableProperty]
     private string _selectedCompression = "zstd:3";
@@ -82,7 +75,7 @@ public partial class BackupViewModel : ObservableObject
 
     public ObservableCollection<JobItem> Jobs { get; } = new();
 
-    public ObservableCollection<string> Formats { get; } = new(FormatOptions.Select(option => option.Text));
+    public ObservableCollection<string> Formats { get; } = new(OptionsCatalog.FormatTexts);
 
     public ObservableCollection<string> Compressions { get; } = new()
     {
@@ -97,9 +90,9 @@ public partial class BackupViewModel : ObservableObject
 
     public bool HasSelection => DatabaseCount > 0;
 
-    public bool IsDirectoryFormat => SelectedFormat == FormatOptions[1].Text;
+    public bool IsDirectoryFormat => OptionsCatalog.FormatOf(SelectedFormat) == BackupFormat.Directory;
 
-    public bool IsPlainFormat => SelectedFormat == FormatOptions[2].Text;
+    public bool IsPlainFormat => OptionsCatalog.FormatOf(SelectedFormat) == BackupFormat.Plain;
 
     public bool CanStart => !IsBusy && HasSelection && _session.IsReady;
 
@@ -118,7 +111,7 @@ public partial class BackupViewModel : ObservableObject
         }
 
         if (!int.TryParse(JobsText, out var jobs) || jobs < 1) jobs = 1;
-        var format = FormatOptions.First(option => option.Text == SelectedFormat).Format;
+        var format = OptionsCatalog.FormatOf(SelectedFormat);
         var excludes = SplitLines(ExcludeTables);
 
         if (string.IsNullOrWhiteSpace(BackupRoot))

@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PgSave.Desktop.ViewModels"
+             x:Class="PgSave.Desktop.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="12" MaxWidth="820" HorizontalAlignment="Left">
+
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="h2" Text="常规" />
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="默认备份目录" />
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding BackupRoot}" Watermark="选择存放备份的根目录" />
+              <Button Grid.Column="1" Content="浏览" Classes="ghost" Command="{Binding BrowseBackupRootCommand}" />
+              <Button Grid.Column="2" Content="打开" Classes="ghost" Command="{Binding OpenBackupFolderCommand}" />
+            </Grid>
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="PostgreSQL 客户端 bin 目录（留空自动探测）" />
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding PgBinDirectory}" Watermark="如 C:/Program Files/PostgreSQL/17/bin" />
+              <Button Grid.Column="1" Content="浏览" Classes="ghost" Command="{Binding BrowsePgBinCommand}" />
+              <Button Grid.Column="2" Content="自动检测" Classes="ghost" Command="{Binding DetectToolsCommand}" />
+            </Grid>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="1.6*,1.2*,0.7*" ColumnSpacing="12">
+            <StackPanel Grid.Column="0">
+              <TextBlock Classes="label" Text="默认格式" />
+              <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock Classes="label" Text="默认压缩" />
+              <ComboBox ItemsSource="{Binding Compressions}" SelectedItem="{Binding SelectedCompression}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="默认并行度" />
+              <TextBox Text="{Binding JobsText}" />
+            </StackPanel>
+          </Grid>
+
+          <CheckBox Content="关闭窗口时最小化到系统托盘（定时任务需要进程常驻）"
+                    IsChecked="{Binding MinimizeToTray}" FontSize="12" />
+
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Button Content="保存设置" Classes="primary" Command="{Binding SaveCommand}" />
+            <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="muted"
+                       VerticalAlignment="Center" TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h2" Text="关于" />
+
+          <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+            <TextBlock Grid.Row="0" Classes="muted" Text="版本" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding VersionText}" VerticalAlignment="Center" />
+
+            <TextBlock Grid.Row="1" Classes="muted" Text="配置文件" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding ConfigDirectory}" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+              <Button Content="打开" Classes="ghost" FontSize="11" Padding="8,2"
+                      Command="{Binding OpenConfigFolderCommand}" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="2" Classes="muted" Text="项目主页" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RepositoryUrl}" VerticalAlignment="Center" />
+          </Grid>
+
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="密码不会写入配置文件；需要免交互时使用环境变量 PGPASSWORD 或 ~/.pgpass。" />
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
