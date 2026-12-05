@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PgSave.Desktop.ViewModels"
+             x:Class="PgSave.Desktop.Views.BackupView"
+             x:DataType="vm:BackupViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="14">
+
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+
+          <StackPanel Spacing="3">
+            <TextBlock Classes="h2" Text="备份设置" />
+            <TextBlock Classes="muted" Text="{Binding DatabasesText}" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+            <StackPanel Grid.Column="0">
+              <TextBlock Classes="label" Text="输出目录" />
+              <TextBox Text="{Binding BackupRoot}" Watermark="选择或输入备份根目录" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="浏览" Classes="ghost" Command="{Binding BrowseRootCommand}"
+                    VerticalAlignment="Bottom" />
+            <Button Grid.Column="2" Content="打开目录" Classes="ghost" Command="{Binding OpenRootCommand}"
+                    VerticalAlignment="Bottom" />
+          </Grid>
+
+          <Grid ColumnDefinitions="1.5*,1.1*,1.1*,0.7*" ColumnSpacing="12">
+            <StackPanel Grid.Column="0">
+              <TextBlock Classes="label" Text="格式" />
+              <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock Classes="label" Text="压缩（custom / directory / tar）" />
+              <ComboBox ItemsSource="{Binding Compressions}" SelectedItem="{Binding SelectedCompression}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="压缩（plain 格式）" />
+              <ComboBox ItemsSource="{Binding PlainCompressions}" SelectedItem="{Binding SelectedPlainCompression}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Column="3">
+              <TextBlock Classes="label" Text="并行度" />
+              <TextBox Text="{Binding JobsText}" Watermark="1" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="排除的表（每行一个，支持通配符，如 public.tmp_*）" />
+            <TextBox Text="{Binding ExcludeTables}" AcceptsReturn="True" Height="54"
+                     Watermark="留空表示导出全部表" FontSize="12" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+            <Button Content="开始备份" Classes="primary" Command="{Binding StartBackupCommand}"
+                    IsEnabled="{Binding CanStart}" />
+            <Button Grid.Column="1" Content="取消" Classes="danger" Command="{Binding CancelCommand}"
+                    IsVisible="{Binding IsBusy}" Margin="10,0,0,0" />
+            <TextBlock Grid.Column="2" Text="{Binding StatusText}" Classes="muted"
+                       VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center"
+                       Text="{Binding DatabaseCount, StringFormat='待备份 {0} 个库'}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h2" Text="任务" />
+
+          <ItemsControl ItemsSource="{Binding Jobs}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:JobItem">
+                <Border BorderBrush="#F0F1F3" BorderThickness="0,0,0,1" Padding="6,9">
+                  <Grid ColumnDefinitions="130,90,110,90,*">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="#4B5563"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding DurationText}" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="4" Margin="12,0,0,0">
+                      <TextBlock Text="{Binding ProgressText}" Classes="muted"
+                                 IsVisible="{Binding IsRunning}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Message}" FontSize="11" Foreground="#DC2626"
+                                 TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Text="还没有任务。勾选数据库后点击「开始备份」，这里会逐库显示进度。"
+                     Classes="muted" IsVisible="{Binding !HasJobs}" />
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
