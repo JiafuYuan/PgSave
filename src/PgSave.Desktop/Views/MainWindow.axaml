@@ -5,62 +5,130 @@
         x:Class="PgSave.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="PgSave — PostgreSQL 备份还原"
-        Width="1320" Height="880" MinWidth="1120" MinHeight="720"
+        Width="1320" Height="880" MinWidth="1080" MinHeight="700"
         WindowStartupLocation="CenterScreen"
-        Background="#F4F5F7">
+        Background="{StaticResource AppBackground}">
 
   <Grid RowDefinitions="Auto,*,Auto">
 
-    <Border Grid.Row="0" Background="White" BorderBrush="#E8EAEF" BorderThickness="0,0,0,1" Padding="20,11">
-      <Grid ColumnDefinitions="Auto,*,Auto">
-        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <Border Width="28" Height="28" CornerRadius="8" Background="#2563EB">
-            <TextBlock Text="P" Foreground="White" FontWeight="Bold" FontSize="14"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+    <!-- 顶部主导航栏：渐变品牌标识 + 带图标的胶囊分区切换 + 全局工具入口 -->
+    <Border Grid.Row="0" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,10">
+      <Grid ColumnDefinitions="*,Auto,*">
+
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Width="30" Height="30" CornerRadius="9" Background="{StaticResource BrandGradient}"
+                  BoxShadow="0 2 6 0 #2563EB33">
+            <PathIcon Data="{StaticResource IconDatabase}" Width="15" Height="15"
+                      Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
-          <TextBlock Text="PgSave" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center"
-                     Foreground="#0F172A" />
-          <Border Background="#F6F8FB" BorderBrush="#EDF0F5" BorderThickness="1"
-                  CornerRadius="999" Padding="10,4" VerticalAlignment="Center">
+          <StackPanel VerticalAlignment="Center" Spacing="0">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <TextBlock Text="PgSave" FontSize="15.5" FontWeight="Bold" Foreground="#0F172A"
+                         VerticalAlignment="Center" />
+              <Border Classes="badge" VerticalAlignment="Center" Padding="7,1">
+                <TextBlock Text="{Binding AppVersion}" FontSize="10.5" FontWeight="Medium"
+                           Foreground="#64748B" />
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 中央一级分区导航 -->
+        <Border Grid.Column="1" Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1"
+                CornerRadius="10" Padding="3" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="nav" Classes.active="{Binding IsBackupTab}" Command="{Binding GoBackupCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconBackup}" Width="13.5" Height="13.5" />
+                <TextBlock Text="备份" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="nav" Classes.active="{Binding IsRestoreTab}" Command="{Binding GoRestoreCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconRestore}" Width="13.5" Height="13.5" />
+                <TextBlock Text="还原" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="nav" Classes.active="{Binding IsRepositoryTab}" Command="{Binding GoRepositoryCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconArchive}" Width="13.5" Height="13.5" />
+                <TextBlock Text="备份仓库" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="nav" Classes.active="{Binding IsScheduleTab}" Command="{Binding GoScheduleCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconClock}" Width="13.5" Height="13.5" />
+                <TextBlock Text="定时任务" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                    HorizontalAlignment="Right" VerticalAlignment="Center">
+          <!-- 设置页时在顶栏保留连接指示，工作台内则由连接栏统一承载 -->
+          <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                  CornerRadius="999" Padding="10,4" VerticalAlignment="Center"
+                  IsVisible="{Binding IsSettings}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Ellipse Width="7" Height="7" Fill="{Binding ConnectionDotBrush}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding ConnectionStatus}" FontSize="11.5" Foreground="#475569"
-                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="380" />
+                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="240" />
             </StackPanel>
           </Border>
-        </StackPanel>
 
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Button Content="设置" Classes="ghost" Command="{Binding ShowSettingsCommand}"
-                  IsVisible="{Binding IsWorkspace}" />
+          <Button Classes="ghost" Command="{Binding ShowSettingsCommand}" IsVisible="{Binding IsWorkspace}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconSettings}" Width="13.5" Height="13.5" Foreground="#475569" />
+              <TextBlock Text="设置" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
           <Button Content="返回工作台" Classes="primary" Command="{Binding ShowWorkspaceCommand}"
                   IsVisible="{Binding IsSettings}" />
-          <Button Content="{Binding LogToggleText}" Classes="ghost" Command="{Binding ToggleLogCommand}" />
+          <Button Classes="ghost" Command="{Binding ToggleLogCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconTerminal}" Width="13.5" Height="13.5" Foreground="#475569" />
+              <TextBlock Text="{Binding LogToggleText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
         </StackPanel>
       </Grid>
     </Border>
 
-    <Panel Grid.Row="1" Margin="16">
+    <!-- 主内容区 -->
+    <Panel Grid.Row="1" Margin="18,14">
       <views:WorkspaceView IsVisible="{Binding IsWorkspace}" />
       <Panel IsVisible="{Binding IsSettings}">
         <views:SettingsView DataContext="{Binding Settings}" />
       </Panel>
     </Panel>
 
-    <Border Grid.Row="2" IsVisible="{Binding IsLogVisible}" Background="#1F2430" Height="170">
+    <!-- 底部可开关运行日志抽屉 -->
+    <Border Grid.Row="2" IsVisible="{Binding IsLogVisible}" Background="#141821"
+            BorderBrush="#262E40" BorderThickness="0,1,0,0" Height="152">
       <Grid RowDefinitions="Auto,*">
-        <Grid ColumnDefinitions="*,Auto" Margin="14,8,12,0">
-          <TextBlock Text="运行日志" Foreground="#9CA3AF" FontSize="12" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="清空" Command="{Binding ClearLogCommand}"
-                  FontSize="11" Padding="8,2" Background="Transparent"
-                  Foreground="#9CA3AF" BorderThickness="0" />
-        </Grid>
-        <ScrollViewer Grid.Row="1" x:Name="LogScroll" Margin="14,4,14,10"
+        <Border Background="#1B2130" Padding="16,6" BorderBrush="#262E40" BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
+            <PathIcon Data="{StaticResource IconTerminal}" Width="12.5" Height="12.5"
+                      Foreground="#60A5FA" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="运行日志" Foreground="#E2E8F0" FontSize="12"
+                       FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{Binding LogLines.Count, StringFormat='共 {0} 行'}"
+                       Foreground="#64748B" FontSize="11.5" VerticalAlignment="Center" />
+            <Button Grid.Column="3" Content="清空" Command="{Binding ClearLogCommand}"
+                    MinHeight="24" FontSize="11.5" Padding="8,2" Background="Transparent"
+                    Foreground="#94A3B8" BorderThickness="0" />
+            <Button Grid.Column="4" Content="收起" Command="{Binding ToggleLogCommand}"
+                    MinHeight="24" FontSize="11.5" Padding="8,2" Background="Transparent"
+                    Foreground="#94A3B8" BorderThickness="0" />
+          </Grid>
+        </Border>
+        <ScrollViewer Grid.Row="1" x:Name="LogScroll" Padding="16,8,16,10"
                       HorizontalScrollBarVisibility="Disabled">
           <ItemsControl ItemsSource="{Binding LogLines}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
-                <TextBlock Text="{Binding}" Foreground="#D1D5DB"
+                <TextBlock Text="{Binding}" Foreground="#CBD5E1" Margin="0,1"
                            FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace"
                            FontSize="11.5" TextWrapping="Wrap" />
               </DataTemplate>

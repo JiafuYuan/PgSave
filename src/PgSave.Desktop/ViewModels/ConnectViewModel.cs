@@ -68,7 +68,17 @@ public partial class ConnectViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanRefresh))]
     [NotifyPropertyChangedFor(nameof(EmptyHint))]
+    [NotifyPropertyChangedFor(nameof(IsFormVisible))]
+    [NotifyPropertyChangedFor(nameof(IsCompactVisible))]
     private bool _isConnected;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFormVisible))]
+    [NotifyPropertyChangedFor(nameof(IsCompactVisible))]
+    private bool _isExpanded = true;
+
+    [ObservableProperty]
+    private string _connectionLabel = string.Empty;
 
     [ObservableProperty]
     private string _statusText = "未连接";
@@ -84,6 +94,7 @@ public partial class ConnectViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNoSelection))]
+    [NotifyPropertyChangedFor(nameof(HasSelection))]
     private int _selectedCount;
 
     [ObservableProperty]
@@ -111,6 +122,13 @@ public partial class ConnectViewModel : ObservableObject
 
     public bool HasNoSelection => SelectedCount == 0;
 
+    public bool HasSelection => SelectedCount > 0;
+
+    /// <summary>未连接时始终展开表单；已连接后默认折叠，按需展开。</summary>
+    public bool IsFormVisible => !IsConnected || IsExpanded;
+
+    public bool IsCompactVisible => IsConnected && !IsExpanded;
+
     public string EmptyHint => IsConnected
         ? "实例上没有可访问的数据库（检查该用户的 CONNECT 权限）"
         : "尚未读取到数据库列表，请先点击「测试连接」";
@@ -132,7 +150,9 @@ public partial class ConnectViewModel : ObservableObject
             var info = await Task.Run(() => catalog.TestConnectionAsync());
 
             _session.SetConnection(tools, connection, info);
+            ConnectionLabel = connection.Label;
             IsConnected = true;
+            IsExpanded = false;
             ToolsText = $"pg_dump {tools.PgDumpVersion} · {tools.BinDirectory}";
             ServerText = $"PostgreSQL {info.Version}";
             StatusText = $"已连接 {connection.Label}";
@@ -223,10 +243,18 @@ public partial class ConnectViewModel : ObservableObject
     private void AutoDetectTools() => TryAutoDetectTools(quiet: false);
 
     [RelayCommand]
+    private void ExpandForm() => IsExpanded = true;
+
+    [RelayCommand]
+    private void CollapseForm() => IsExpanded = false;
+
+    [RelayCommand]
     private void Disconnect()
     {
         _session.ClearConnection();
         IsConnected = false;
+        IsExpanded = true;
+        ConnectionLabel = string.Empty;
         StatusText = "未连接";
         ServerText = string.Empty;
         Databases.Clear();

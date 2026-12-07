@@ -95,9 +95,17 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWorkspace))]
     [NotifyPropertyChangedFor(nameof(IsSettings))]
+    [NotifyPropertyChangedFor(nameof(IsBackupTab))]
+    [NotifyPropertyChangedFor(nameof(IsRestoreTab))]
+    [NotifyPropertyChangedFor(nameof(IsRepositoryTab))]
+    [NotifyPropertyChangedFor(nameof(IsScheduleTab))]
     private string _currentPage = "workspace";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBackupTab))]
+    [NotifyPropertyChangedFor(nameof(IsRestoreTab))]
+    [NotifyPropertyChangedFor(nameof(IsRepositoryTab))]
+    [NotifyPropertyChangedFor(nameof(IsScheduleTab))]
     private int _selectedTabIndex;
 
     [ObservableProperty]
@@ -117,7 +125,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsSettings => CurrentPage == "settings";
 
-    public string LogToggleText => IsLogVisible ? "隐藏日志" : "显示日志";
+    public bool IsBackupTab => IsWorkspace && SelectedTabIndex == 0;
+
+    public bool IsRestoreTab => IsWorkspace && SelectedTabIndex == 1;
+
+    public bool IsRepositoryTab => IsWorkspace && SelectedTabIndex == 2;
+
+    public bool IsScheduleTab => IsWorkspace && SelectedTabIndex == 3;
+
+    public string LogToggleText => IsLogVisible ? "隐藏日志" : "运行日志";
 
     /// <summary>关闭窗口时是否退到托盘（定时任务需要进程常驻）。</summary>
     public bool MinimizeToTray => _settings.MinimizeToTray;
@@ -138,6 +154,34 @@ public partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void ShowWorkspace() => CurrentPage = "workspace";
+
+    [RelayCommand]
+    private void GoBackup()
+    {
+        SelectedTabIndex = 0;
+        CurrentPage = "workspace";
+    }
+
+    [RelayCommand]
+    private void GoRestore()
+    {
+        SelectedTabIndex = 1;
+        CurrentPage = "workspace";
+    }
+
+    [RelayCommand]
+    private void GoRepository()
+    {
+        SelectedTabIndex = 2;
+        CurrentPage = "workspace";
+    }
+
+    [RelayCommand]
+    private void GoSchedule()
+    {
+        SelectedTabIndex = 3;
+        CurrentPage = "workspace";
+    }
 
     [RelayCommand]
     private void ToggleLog() => IsLogVisible = !IsLogVisible;

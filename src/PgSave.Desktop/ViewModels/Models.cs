@@ -57,6 +57,8 @@ public partial class BackupListItem : ObservableObject
 
     public bool IsOk => Entry.IsOk;
 
+    public IBrush StatusBrush => IsOk ? Brush.Parse("#0E9F6E") : Brush.Parse("#DC2626");
+
     public string Path => Entry.DirectoryPath;
 
     [ObservableProperty]

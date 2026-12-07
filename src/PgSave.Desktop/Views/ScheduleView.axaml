@@ -5,108 +5,190 @@
              x:Class="PgSave.Desktop.Views.ScheduleView"
              x:DataType="vm:ScheduleViewModel">
 
-  <Grid ColumnDefinitions="330,*" ColumnSpacing="14">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="360" MinWidth="280" MaxWidth="520" />
+      <ColumnDefinition Width="12" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
 
-    <Border Classes="card">
-      <Grid RowDefinitions="Auto,*,Auto">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Classes="h2" Text="定时任务" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="新建" Classes="ghost" Command="{Binding NewScheduleCommand}" />
+    <!-- 左栏：定时任务列表 -->
+    <Border Grid.Column="0" Classes="card" Padding="16,14">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+
+        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+          <Border Classes="icon-chip" Margin="0,0,9,0" VerticalAlignment="Center">
+            <PathIcon Data="{StaticResource IconClock}" Width="14" Height="14" Foreground="#2563EB" />
+          </Border>
+          <TextBlock Grid.Column="1" Classes="h2" Text="定时计划" VerticalAlignment="Center" />
+          <Border Grid.Column="2" Classes="badge" Margin="8,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Schedules.Count}" FontSize="11" FontWeight="SemiBold"
+                       Foreground="#475569" />
+          </Border>
+          <Button Grid.Column="4" Classes="primary" MinHeight="28" Padding="11,3" FontSize="12"
+                  Command="{Binding NewScheduleCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Data="{StaticResource IconPlus}" Width="12" Height="12" />
+              <TextBlock Text="新建任务" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
         </Grid>
 
-        <ListBox Grid.Row="1" ItemsSource="{Binding Schedules}" SelectedItem="{Binding Selected}"
-                 Margin="0,10,0,0" Background="Transparent" BorderThickness="0">
+        <ListBox Grid.Row="1" Classes="clean" ItemsSource="{Binding Schedules}"
+                 SelectedItem="{Binding Selected}" IsVisible="{Binding HasSchedules}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="sched:ScheduleDefinition">
-              <StackPanel Spacing="2" Margin="0,4">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" />
-                  <TextBlock Text="{Binding Enabled, StringFormat='启用: {0}'}" Classes="muted" FontSize="11" />
-                </StackPanel>
-                <TextBlock Text="{Binding FrequencyText}" Classes="muted" FontSize="11" />
-                <TextBlock Text="{Binding DatabasesText}" Classes="muted" FontSize="11"
+              <StackPanel Spacing="5">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"
+                             Foreground="#0F172A" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" />
+                  <Border Grid.Column="1" Classes="badge-success" Padding="7,1"
+                          IsVisible="{Binding Enabled}" VerticalAlignment="Center">
+                    <TextBlock Text="已启用" FontSize="11" FontWeight="Medium" Foreground="#065F46" />
+                  </Border>
+                  <Border Grid.Column="1" Classes="badge" Padding="7,1"
+                          IsVisible="{Binding !Enabled}" VerticalAlignment="Center">
+                    <TextBlock Text="已停用" FontSize="11" Foreground="#64748B" />
+                  </Border>
+                </Grid>
+
+                <TextBlock Text="{Binding FrequencyText}" FontSize="12" Foreground="#334155" />
+
+                <TextBlock Text="{Binding DatabasesText}" Classes="muted" FontSize="11.5"
                            TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding LastRunText}" Classes="muted" FontSize="11" />
+
+                <TextBlock Text="{Binding LastRunText, StringFormat='上次执行：{0}'}"
+                           Classes="muted" FontSize="11" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
 
-        <TextBlock Grid.Row="2" Classes="muted" TextWrapping="Wrap" Margin="0,10,0,0"
-                   Text="应用运行时按计划自动执行；窗口最小化后计时器仍在工作。" />
+        <Border Grid.Row="1" Classes="flat" IsVisible="{Binding !HasSchedules}">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" Margin="16">
+            <Border Classes="empty-icon" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource IconClock}" Width="20" Height="20" Foreground="#2563EB" />
+            </Border>
+            <TextBlock Text="还没有定时备份任务" FontSize="13" FontWeight="SemiBold"
+                       Foreground="#334155" HorizontalAlignment="Center" />
+            <TextBlock Text="创建按日、按周或按小时循环的自动备份规则，托盘常驻自动执行"
+                       Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="250" />
+            <Button Content="立即新建计划" Classes="ghost" MinHeight="29" Padding="14,4"
+                    Margin="0,4,0,0" HorizontalAlignment="Center"
+                    Command="{Binding NewScheduleCommand}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Classes="flat" Padding="10,7">
+          <TextBlock Classes="muted" FontSize="11.5" TextWrapping="Wrap"
+                     Text="应用运行期间（含关闭窗口最小化到系统托盘后）均会按计划自动触发执行。" />
+        </Border>
       </Grid>
     </Border>
 
-    <Border Grid.Column="1" Classes="card">
-      <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="12">
+    <GridSplitter Grid.Column="1" Classes="subtle" ResizeDirection="Columns" />
 
-          <Grid ColumnDefinitions="*,Auto">
-            <StackPanel Spacing="3">
-              <TextBlock Classes="h2" Text="任务设置" />
-              <TextBlock Classes="muted" Text="{Binding SelectionHint}" TextWrapping="Wrap" />
-            </StackPanel>
-            <CheckBox Grid.Column="1" Content="启用" IsChecked="{Binding Enabled}" VerticalAlignment="Top" />
-          </Grid>
+    <!-- 右栏：任务详情配置 -->
+    <Border Grid.Column="2" Classes="card">
+      <Panel>
 
-          <StackPanel>
-            <TextBlock Classes="label" Text="任务名称" />
-            <TextBox Text="{Binding Name}" Watermark="每日备份" />
-          </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasSelection}">
+          <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Stretch">
 
-          <Grid ColumnDefinitions="1.2*,1*,0.7*,0.7*" ColumnSpacing="12">
-            <StackPanel Grid.Column="0">
-              <TextBlock Classes="label" Text="频率" />
-              <ComboBox ItemsSource="{Binding Frequencies}" SelectedItem="{Binding SelectedFrequency}"
-                        HorizontalAlignment="Stretch" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" IsVisible="{Binding IsWeekly}">
-              <TextBlock Classes="label" Text="星期" />
-              <ComboBox ItemsSource="{Binding Weekdays}" SelectedItem="{Binding SelectedWeekday}"
-                        HorizontalAlignment="Stretch" />
-            </StackPanel>
-            <StackPanel Grid.Column="2" IsVisible="{Binding !IsInterval}">
-              <TextBlock Classes="label" Text="时" />
-              <TextBox Text="{Binding HourText}" Watermark="2" />
-            </StackPanel>
-            <StackPanel Grid.Column="3" IsVisible="{Binding !IsInterval}">
-              <TextBlock Classes="label" Text="分" />
-              <TextBox Text="{Binding MinuteText}" Watermark="30" />
-            </StackPanel>
-          </Grid>
-
-          <StackPanel IsVisible="{Binding IsInterval}">
-            <TextBlock Classes="label" Text="间隔小时数" />
-            <TextBox Text="{Binding IntervalText}" Watermark="6" Width="120" HorizontalAlignment="Left" />
-          </StackPanel>
-
-          <StackPanel>
-            <TextBlock Classes="label" Text="备份的数据库（逗号分隔）" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Text="{Binding DatabasesText}" Watermark="shop, audit" />
-              <Button Grid.Column="1" Content="用当前勾选" Classes="ghost"
-                      Command="{Binding UseCurrentSelectionCommand}" />
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="icon-chip" Margin="0,0,10,0" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconSliders}" Width="14" Height="14" Foreground="#2563EB" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="h2" Text="任务详情配置" />
+                <TextBlock Classes="muted" Text="定时执行时将使用当前已连接的服务器会话与默认输出策略" />
+              </StackPanel>
+              <CheckBox Grid.Column="2" Content="启用此计划" IsChecked="{Binding Enabled}"
+                        FontWeight="Medium" VerticalAlignment="Center" />
             </Grid>
+
+            <StackPanel>
+              <TextBlock Classes="label" Text="任务名称" />
+              <TextBox Text="{Binding Name}" Watermark="如：生产库每日凌晨备份" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <StackPanel Width="180">
+                <TextBlock Classes="label" Text="执行频率" />
+                <ComboBox ItemsSource="{Binding Frequencies}" SelectedItem="{Binding SelectedFrequency}"
+                          HorizontalAlignment="Stretch" />
+              </StackPanel>
+
+              <StackPanel Width="136" IsVisible="{Binding IsWeekly}">
+                <TextBlock Classes="label" Text="执行星期" />
+                <ComboBox ItemsSource="{Binding Weekdays}" SelectedItem="{Binding SelectedWeekday}"
+                          HorizontalAlignment="Stretch" />
+              </StackPanel>
+
+              <StackPanel Width="110" IsVisible="{Binding !IsInterval}">
+                <TextBlock Classes="label" Text="小时 (0-23)" />
+                <TextBox Text="{Binding HourText}" Watermark="2" />
+              </StackPanel>
+
+              <StackPanel Width="110" IsVisible="{Binding !IsInterval}">
+                <TextBlock Classes="label" Text="分钟 (0-59)" />
+                <TextBox Text="{Binding MinuteText}" Watermark="30" />
+              </StackPanel>
+
+              <StackPanel Width="150" IsVisible="{Binding IsInterval}">
+                <TextBlock Classes="label" Text="轮询间隔（小时）" />
+                <TextBox Text="{Binding IntervalText}" Watermark="6" />
+              </StackPanel>
+            </StackPanel>
+
+            <Border Classes="flat" Padding="12,9">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="muted" Text="预计下次触发：" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding NextRunText}" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="#1D4ED8" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+
+            <StackPanel Spacing="6">
+              <TextBlock Classes="label" Text="备份的数据库（多个库名用逗号分隔）" Margin="1,0,0,0" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding DatabasesText}" Watermark="如：shop, billing, audit" />
+                <Button Grid.Column="1" Content="带入备份页勾选" Classes="ghost"
+                        Command="{Binding UseCurrentSelectionCommand}" />
+              </Grid>
+              <TextBlock Classes="muted" FontSize="11.5" Text="{Binding SelectionHint}" />
+            </StackPanel>
+
+            <Border BorderBrush="#EEF1F6" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+              <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="10">
+                <Button Content="保存修改" Classes="primary" Command="{Binding SaveScheduleCommand}"
+                        MinWidth="96" />
+                <Button Grid.Column="1" Content="立即运行一次" Classes="ghost"
+                        Command="{Binding RunNowCommand}" IsEnabled="{Binding !IsBusy}" />
+                <Button Grid.Column="2" Content="删除任务" Classes="danger-ghost"
+                        Command="{Binding DeleteScheduleCommand}" />
+                <TextBlock Grid.Column="3" Text="{Binding StatusText}" Classes="muted"
+                           VerticalAlignment="Center" Margin="6,0,0,0" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+
           </StackPanel>
+        </ScrollViewer>
 
-          <Grid ColumnDefinitions="Auto,*">
-            <TextBlock Classes="muted" Text="下次运行：" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{Binding NextRunText}" FontSize="12"
-                       Foreground="#1D4ED8" VerticalAlignment="Center" />
-          </Grid>
+        <Border Classes="flat" IsVisible="{Binding !HasSelection}">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+            <Border Classes="empty-icon" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource IconSliders}" Width="20" Height="20" Foreground="#2563EB" />
+            </Border>
+            <TextBlock Text="未选中任何定时任务" FontSize="13.5" FontWeight="SemiBold"
+                       Foreground="#334155" HorizontalAlignment="Center" />
+            <TextBlock Text="请在左侧选择已有任务编辑，或点击「新建任务」创建新的自动备份计划"
+                       Classes="muted" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
 
-          <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
-            <Button Content="保存" Classes="primary" Command="{Binding SaveScheduleCommand}" />
-            <Button Grid.Column="1" Content="立即运行" Classes="ghost" Command="{Binding RunNowCommand}"
-                    IsEnabled="{Binding !IsBusy}" Margin="10,0,0,0" />
-            <Button Grid.Column="2" Content="删除" Classes="ghost" Command="{Binding DeleteScheduleCommand}"
-                    Margin="6,0,0,0" />
-            <TextBlock Grid.Column="3" Text="{Binding StatusText}" Classes="muted"
-                       VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" />
-          </Grid>
-
-        </StackPanel>
-      </ScrollViewer>
+      </Panel>
     </Border>
   </Grid>
 </UserControl>

@@ -4,34 +4,54 @@
              x:Class="PgSave.Desktop.Views.RepositoryView"
              x:DataType="vm:RepositoryViewModel">
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="14">
+  <Grid RowDefinitions="Auto,*" RowSpacing="12">
 
-      <Border Classes="card">
-        <StackPanel Spacing="12">
-          <StackPanel Spacing="3">
-            <TextBlock Classes="h2" Text="备份仓库" />
-            <TextBlock Classes="muted" Text="{Binding SummaryText}" TextWrapping="Wrap" />
+    <!-- 上半区：左侧「仓库目录与占用概览」+ 右侧「保留策略清理」并排，底部基线对齐 -->
+    <Grid Grid.Row="0" ColumnDefinitions="0.92*,1.08*" ColumnSpacing="12">
+
+      <Border Grid.Column="0" Classes="card" Padding="18,14">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <Border Classes="icon-chip" VerticalAlignment="Center">
+              <PathIcon Data="{StaticResource IconArchive}" Width="14" Height="14" Foreground="#2563EB" />
+            </Border>
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock Classes="h2" Text="备份仓库概览" />
+              <TextBlock Classes="muted" Text="查看当前仓库的备份总数、体积与按库占用分布" />
+            </StackPanel>
           </StackPanel>
 
-          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
-            <TextBox Grid.Column="0" Text="{Binding BackupRoot}" Watermark="备份根目录" />
-            <Button Grid.Column="1" Content="浏览" Classes="ghost" Command="{Binding BrowseRootCommand}" />
-            <Button Grid.Column="2" Content="刷新" Classes="ghost" Command="{Binding RefreshCommand}" />
-            <Button Grid.Column="3" Content="打开目录" Classes="ghost" Command="{Binding OpenRootCommand}" />
-          </Grid>
-        </StackPanel>
+          <Border Grid.Row="1" Classes="flat" Padding="12,10" VerticalAlignment="Stretch">
+            <TextBlock Text="{Binding SummaryText}" FontSize="12.5" Foreground="#334155"
+                       VerticalAlignment="Center" TextWrapping="Wrap" />
+          </Border>
+
+          <StackPanel Grid.Row="2">
+            <TextBlock Classes="label" Text="仓库根目录" />
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+              <TextBox Grid.Column="0" Text="{Binding BackupRoot}" Watermark="备份存放根目录" />
+              <Button Grid.Column="1" Content="浏览" Classes="ghost" Command="{Binding BrowseRootCommand}" />
+              <Button Grid.Column="2" Content="刷新" Classes="ghost" Command="{Binding RefreshCommand}" />
+              <Button Grid.Column="3" Content="打开目录" Classes="ghost" Command="{Binding OpenRootCommand}" />
+            </Grid>
+          </StackPanel>
+        </Grid>
       </Border>
 
-      <Border Classes="card">
+      <Border Grid.Column="1" Classes="card" Padding="18,14">
         <StackPanel Spacing="12">
-          <StackPanel Spacing="3">
-            <TextBlock Classes="h2" Text="保留策略" />
-            <TextBlock Classes="muted"
-                       Text="规则取并集：满足任意一条即保留；每个库的最新一份永远保留。先预览再执行。" />
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <Border Classes="icon-chip" VerticalAlignment="Center">
+              <PathIcon Data="{StaticResource IconShield}" Width="14" Height="14" Foreground="#2563EB" />
+            </Border>
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock Classes="h2" Text="保留策略清理" />
+              <TextBlock Classes="muted"
+                         Text="多条规则取并集（满足任意一条即保留），每库最新一份永不删除；先预览再执行" />
+            </StackPanel>
           </StackPanel>
 
-          <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="10">
+          <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="8">
             <StackPanel Grid.Column="0">
               <TextBlock Classes="label" Text="最近 N 份" />
               <TextBox Text="{Binding KeepLastText}" />
@@ -66,76 +86,124 @@
           </Grid>
         </StackPanel>
       </Border>
+    </Grid>
 
-      <Border Classes="card">
-        <StackPanel Spacing="10">
-          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto">
-            <TextBlock Classes="h2" Text="备份列表" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Classes="muted" Margin="10,0,0,0" VerticalAlignment="Center"
-                       Text="{Binding SelectedCount, StringFormat='已选 {0} 份'}" />
-            <Button Grid.Column="3" Content="全选" Classes="ghost" Command="{Binding SelectAllCommand}" />
-            <Button Grid.Column="4" Content="清空" Classes="ghost" Command="{Binding ClearSelectionCommand}" Margin="6,0,0,0" />
-            <Button Grid.Column="5" Content="删除选中" Classes="danger" Command="{Binding DeleteSelectedCommand}"
-                    IsEnabled="{Binding CanDeleteSelected}" Margin="10,0,0,0" />
-          </Grid>
+    <!-- 下半区：全宽备份明细表格（自适应撑满剩余窗口高度） -->
+    <Border Grid.Row="1" Classes="card" Padding="18,14" MinHeight="180">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
 
+        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto">
+          <Border Classes="icon-chip" Margin="0,0,9,0" VerticalAlignment="Center">
+            <PathIcon Data="{StaticResource IconList}" Width="13.5" Height="13.5" Foreground="#2563EB" />
+          </Border>
+          <TextBlock Grid.Column="1" Classes="h2" Text="备份清单" VerticalAlignment="Center" />
+          <Border Grid.Column="2" Classes="badge-accent" Margin="10,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding SelectedCount, StringFormat='已选 {0} 份'}"
+                       FontSize="11.5" FontWeight="SemiBold" Foreground="#1D4ED8" />
+          </Border>
+          <Button Grid.Column="4" Content="全选" Classes="subtle" Command="{Binding SelectAllCommand}"
+                  IsEnabled="{Binding HasItems}" />
+          <Button Grid.Column="5" Content="清空" Classes="subtle" Command="{Binding ClearSelectionCommand}"
+                  IsEnabled="{Binding HasItems}" Margin="6,0,0,0" />
+          <Button Grid.Column="6" Content="删除选中" Classes="danger" MinHeight="28" Padding="12,3"
+                  FontSize="12" Command="{Binding DeleteSelectedCommand}"
+                  IsEnabled="{Binding CanDeleteSelected}" Margin="10,0,0,0" />
+        </Grid>
+
+        <Border Grid.Row="1" BorderBrush="#E8EDF5" BorderThickness="1" CornerRadius="9"
+                ClipToBounds="True" IsVisible="{Binding HasItems}">
           <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False"
-                    CanUserSortColumns="False" Height="236" Margin="0,4,0,0"
-                    IsVisible="{Binding HasItems}">
+                    CanUserSortColumns="False">
             <DataGrid.Columns>
-              <DataGridTemplateColumn Header="选择" Width="68">
+              <DataGridTemplateColumn Width="72" CanUserResize="False">
+                <DataGridTemplateColumn.HeaderTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="选择" HorizontalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.HeaderTemplate>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="数据库" Width="150">
+
+              <DataGridTemplateColumn Header="数据库" Width="180">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding Database}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <TextBlock Text="{Binding Database}" FontWeight="Medium" Foreground="#1E293B"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="时间" Width="160">
+
+              <DataGridTemplateColumn Header="备份时间" Width="190">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding TimeText}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding TimeText}" Foreground="#334155" VerticalAlignment="Center" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="格式" Width="100">
+
+              <DataGridTemplateColumn Header="格式" Width="120">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding Format}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Format}" Foreground="#475569" VerticalAlignment="Center" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="大小" Width="100">
+
+              <DataGridTemplateColumn Width="120">
+                <DataGridTemplateColumn.HeaderTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="大小" HorizontalAlignment="Right" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.HeaderTemplate>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right"
-                               Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding SizeText}" Foreground="#334155"
+                               VerticalAlignment="Center" HorizontalAlignment="Right" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="状态" Width="*">
+
+              <DataGridTemplateColumn Header="状态" Width="105">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}"
+                               FontWeight="Medium" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+
+              <DataGridTemplateColumn Header="备份标识 (ID)" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:BackupListItem">
+                    <TextBlock Text="{Binding Id}" Foreground="#64748B" FontSize="12"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
+        </Border>
 
-          <TextBlock Text="该目录下还没有备份，先去「备份」页生成一份。" Classes="muted"
-                     IsVisible="{Binding !HasItems}" />
+        <Border Grid.Row="1" Classes="flat" IsVisible="{Binding !HasItems}">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="7">
+            <Border Classes="empty-icon" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource IconArchive}" Width="20" Height="20" Foreground="#2563EB" />
+            </Border>
+            <TextBlock Text="仓库目录下还没有备份记录" FontSize="13" FontWeight="SemiBold"
+                       Foreground="#334155" HorizontalAlignment="Center" />
+            <TextBlock Text="先去「备份」页导出一份备份，或切换上方仓库根目录"
+                       Classes="muted" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
 
-          <TextBlock Text="{Binding StatusText}" Classes="muted" TextWrapping="Wrap" />
-        </StackPanel>
-      </Border>
+        <TextBlock Grid.Row="2" Text="{Binding StatusText}" Classes="muted" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
 
-    </StackPanel>
-  </ScrollViewer>
+  </Grid>
 </UserControl>

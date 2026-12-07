@@ -4,183 +4,278 @@
              x:Class="PgSave.Desktop.Views.RestoreView"
              x:DataType="vm:RestoreViewModel">
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="14">
+  <Grid RowDefinitions="*,Auto" RowSpacing="12">
 
-      <Border Classes="card">
-        <StackPanel Spacing="10">
+    <!-- 上半区：全宽备份包列表（随窗口纵向自适应拉伸） -->
+    <Border Grid.Row="0" Classes="card" Padding="18,14" MinHeight="180">
+      <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
 
-          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-            <StackPanel Grid.Column="0">
-              <TextBlock Classes="label" Text="备份目录" />
-              <TextBox Text="{Binding BackupRoot}" Watermark="包含 &lt;库名&gt;/&lt;备份ID&gt;/manifest.json 的目录" />
-            </StackPanel>
-            <Button Grid.Column="1" Content="浏览" Classes="ghost" Command="{Binding BrowseRootCommand}"
-                    VerticalAlignment="Bottom" />
-            <Button Grid.Column="2" Content="刷新列表" Classes="ghost" Command="{Binding RefreshCommand}"
-                    VerticalAlignment="Bottom" />
-          </Grid>
+        <!-- 标题栏与批量后缀工具条 -->
+        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto,Auto">
+          <Border Classes="icon-chip" Margin="0,0,9,0" VerticalAlignment="Center">
+            <PathIcon Data="{StaticResource IconRestore}" Width="14" Height="14" Foreground="#2563EB" />
+          </Border>
+          <TextBlock Grid.Column="1" Classes="h2" Text="选择备份包" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Classes="muted" Text="{Binding StatusText}"
+                     Margin="10,0,0,0" VerticalAlignment="Center" />
 
-          <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,2,0,0">
-            <TextBlock Classes="muted" Text="{Binding StatusText}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="目标库后缀" Classes="muted" VerticalAlignment="Center" Margin="8,0,6,0" />
-            <TextBox Grid.Column="2" Text="{Binding TargetSuffix}" Width="104" FontSize="11.5" MinHeight="28" />
-            <Button Grid.Column="3" Content="应用" Classes="ghost" MinHeight="28" Padding="9,3"
-                    FontSize="11.5" Margin="6,0,0,0" Command="{Binding ApplySuffixCommand}" />
-            <Button Grid.Column="4" Content="全选" Classes="ghost" MinHeight="28" Padding="9,3"
-                    FontSize="11.5" Margin="12,0,0,0" Command="{Binding SelectAllCommand}" />
-            <Button Grid.Column="5" Content="清空" Classes="ghost" MinHeight="28" Padding="9,3"
-                    FontSize="11.5" Margin="6,0,0,0" Command="{Binding ClearSelectionCommand}" />
-            <TextBlock Grid.Column="6" Text="{Binding SelectedBackupCount, StringFormat='已选 {0}'}"
-                       Classes="muted" VerticalAlignment="Center" Margin="10,0,0,0" />
-          </Grid>
+          <TextBlock Grid.Column="4" Text="目标库后缀" Classes="muted"
+                     VerticalAlignment="Center" Margin="0,0,6,0" />
+          <TextBox Grid.Column="5" Text="{Binding TargetSuffix}" Width="108"
+                   MinHeight="28" Padding="8,3" FontSize="12" />
+          <Button Grid.Column="6" Content="批量应用" Classes="subtle" Margin="6,0,0,0"
+                  Command="{Binding ApplySuffixCommand}" IsEnabled="{Binding HasBackups}" />
 
+          <Border Grid.Column="7" Width="1" Height="16" Background="#E2E8F0" Margin="12,0" />
+
+          <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="6">
+            <Button Content="全选" Classes="subtle" Command="{Binding SelectAllCommand}"
+                    IsEnabled="{Binding HasBackups}" />
+            <Button Content="清空" Classes="subtle" Command="{Binding ClearSelectionCommand}"
+                    IsEnabled="{Binding HasBackups}" />
+          </StackPanel>
+
+          <Border Grid.Column="9" Classes="badge-accent" Margin="10,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding SelectedBackupCount, StringFormat='已选 {0} 份'}"
+                       FontSize="11.5" FontWeight="SemiBold" Foreground="#1D4ED8" />
+          </Border>
+        </Grid>
+
+        <!-- 备份源目录行 -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Text="备份目录" Classes="muted" VerticalAlignment="Center" Margin="0,0,4,0" />
+          <TextBox Grid.Column="1" Text="{Binding BackupRoot}"
+                   Watermark="包含 &lt;库名&gt;/&lt;备份ID&gt;/manifest.json 的根目录" />
+          <Button Grid.Column="2" Content="浏览" Classes="ghost" Command="{Binding BrowseRootCommand}" />
+          <Button Grid.Column="3" Content="刷新列表" Classes="ghost" Command="{Binding RefreshCommand}" />
+        </Grid>
+
+        <!-- 全宽备份表格 -->
+        <Border Grid.Row="2" BorderBrush="#E8EDF5" BorderThickness="1" CornerRadius="9"
+                ClipToBounds="True" IsVisible="{Binding HasBackups}">
           <DataGrid ItemsSource="{Binding Backups}" AutoGenerateColumns="False"
-                    CanUserSortColumns="False" Height="180" Margin="0,4,0,0" IsVisible="{Binding HasBackups}">
+                    CanUserSortColumns="False">
             <DataGrid.Columns>
-              <DataGridTemplateColumn Header="选择" Width="68">
+              <DataGridTemplateColumn Width="72" CanUserResize="False">
+                <DataGridTemplateColumn.HeaderTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="选择" HorizontalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.HeaderTemplate>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="源库" Width="140">
+
+              <DataGridTemplateColumn Header="源数据库" Width="170">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding Database}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <TextBlock Text="{Binding Database}" FontWeight="Medium" Foreground="#1E293B"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="时间" Width="176">
+
+              <DataGridTemplateColumn Header="备份时间" Width="185">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding TimeText}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding TimeText}" Foreground="#334155" VerticalAlignment="Center" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="格式" Width="90">
+
+              <DataGridTemplateColumn Header="格式" Width="110">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding Format}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Format}" Foreground="#475569" VerticalAlignment="Center" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="大小" Width="90">
+
+              <DataGridTemplateColumn Width="115">
+                <DataGridTemplateColumn.HeaderTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="大小" HorizontalAlignment="Right" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.HeaderTemplate>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right"
-                               Margin="0,0,10,0" />
+                    <TextBlock Text="{Binding SizeText}" Foreground="#334155"
+                               VerticalAlignment="Center" HorizontalAlignment="Right" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="状态" Width="80">
+
+              <DataGridTemplateColumn Header="状态" Width="96">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}"
+                               FontWeight="Medium" VerticalAlignment="Center" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="目标库（可改）" Width="*">
+
+              <DataGridTemplateColumn Header="目标数据库（可直接修改）" Width="*">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BackupListItem">
-                    <TextBox Text="{Binding TargetDatabase}" FontSize="12" Padding="6,2" Margin="0,3"
-                             BorderThickness="0" Background="Transparent" />
+                    <TextBox Text="{Binding TargetDatabase}" MinHeight="26" FontSize="12"
+                             Padding="8,2" Margin="0,4" Background="#F8FAFC" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
+        </Border>
 
-          <TextBlock Text="该目录下还没有备份，请先在「备份」页生成一份。" Classes="muted"
-                     IsVisible="{Binding !HasBackups}" />
-        </StackPanel>
-      </Border>
+        <Border Grid.Row="2" Classes="flat" IsVisible="{Binding !HasBackups}">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="7">
+            <Border Classes="empty-icon" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource IconArchive}" Width="20" Height="20" Foreground="#2563EB" />
+            </Border>
+            <TextBlock Text="该目录下还没有可用的备份包" FontSize="13" FontWeight="SemiBold"
+                       Foreground="#334155" HorizontalAlignment="Center" />
+            <TextBlock Text="请先前往「备份」页生成备份，或点击上方「浏览」切换备份根目录"
+                       Classes="muted" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
 
-      <Border Classes="card">
-        <StackPanel Spacing="12">
-          <TextBlock Classes="h2" Text="目标与选项" />
+    <!-- 下半区：左侧「目标与还原选项」+ 右侧「还原任务队列」双栏并排 -->
+    <Grid Grid.Row="1" ColumnDefinitions="1.15*,0.85*" ColumnSpacing="12">
 
-          <Grid ColumnDefinitions="1.1*,1*,0.8*,1.2*" ColumnSpacing="12">
+      <Border Grid.Column="0" Classes="card" Padding="18,14">
+        <StackPanel Spacing="11">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <Border Classes="icon-chip" VerticalAlignment="Center">
+              <PathIcon Data="{StaticResource IconSliders}" Width="14" Height="14" Foreground="#2563EB" />
+            </Border>
+            <TextBlock Classes="h2" Text="目标与还原选项" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="1.4*,0.85*" ColumnSpacing="12">
             <StackPanel Grid.Column="0">
               <TextBlock Classes="label" Text="目标服务器" />
               <ComboBox ItemsSource="{Binding TargetModes}" SelectedItem="{Binding SelectedTargetMode}"
                         HorizontalAlignment="Stretch" />
             </StackPanel>
-            <StackPanel Grid.Column="1" IsVisible="{Binding IsCustomTarget}">
-              <TextBlock Classes="label" Text="主机" />
+            <StackPanel Grid.Column="1">
+              <TextBlock Classes="label" Text="并行度（仅 directory 格式）" />
+              <TextBox Text="{Binding JobsText}" Watermark="1" />
+            </StackPanel>
+          </Grid>
+
+          <!-- 选择「指定服务器」时展开独立目标连接参数 -->
+          <Grid ColumnDefinitions="1.3*,0.7*,1*,1.1*" ColumnSpacing="10"
+                IsVisible="{Binding IsCustomTarget}">
+            <StackPanel Grid.Column="0">
+              <TextBlock Classes="label" Text="目标主机" />
               <TextBox Text="{Binding TargetHost}" Watermark="127.0.0.1" />
             </StackPanel>
-            <StackPanel Grid.Column="2" IsVisible="{Binding IsCustomTarget}">
+            <StackPanel Grid.Column="1">
               <TextBlock Classes="label" Text="端口" />
               <TextBox Text="{Binding TargetPortText}" Watermark="5432" />
             </StackPanel>
-            <StackPanel Grid.Column="3" IsVisible="{Binding IsCustomTarget}">
-              <TextBlock Classes="label" Text="用户名 / 密码" />
-              <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                <TextBox Text="{Binding TargetUser}" Watermark="postgres" />
-                <TextBox Grid.Column="1" Text="{Binding TargetPassword}" PasswordChar="●" />
-              </Grid>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="用户名" />
+              <TextBox Text="{Binding TargetUser}" Watermark="postgres" />
+            </StackPanel>
+            <StackPanel Grid.Column="3">
+              <TextBlock Classes="label" Text="密码" />
+              <TextBox Text="{Binding TargetPassword}" PasswordChar="●" />
             </StackPanel>
           </Grid>
 
-          <WrapPanel ItemWidth="205">
-            <CheckBox Content="先清理同名对象（--clean）" IsChecked="{Binding Clean}" FontSize="12" Margin="0,0,12,6" />
-            <CheckBox Content="重建目标库（危险）" IsChecked="{Binding DropDatabase}" FontSize="12" Margin="0,0,12,6" />
-            <CheckBox Content="不还原属主（--no-owner）" IsChecked="{Binding NoOwner}" FontSize="12" Margin="0,0,12,6" />
-            <CheckBox Content="不还原权限（--no-privileges）" IsChecked="{Binding NoPrivileges}" FontSize="12" Margin="0,0,12,6" />
-            <CheckBox Content="跳过完整性校验" IsChecked="{Binding SkipVerify}" FontSize="12" Margin="0,0,12,6" />
+          <WrapPanel Orientation="Horizontal">
+            <CheckBox Content="先清理同名对象 (--clean)" IsChecked="{Binding Clean}"
+                      Margin="0,0,18,6" />
+            <CheckBox Content="不还原属主 (--no-owner)" IsChecked="{Binding NoOwner}"
+                      Margin="0,0,18,6" />
+            <CheckBox Content="不还原权限 (--no-privileges)" IsChecked="{Binding NoPrivileges}"
+                      Margin="0,0,18,6" />
+            <CheckBox Content="跳过完整性校验" IsChecked="{Binding SkipVerify}"
+                      Margin="0,0,18,6" />
+            <CheckBox Content="重建目标库（危险，先删后建）" IsChecked="{Binding DropDatabase}"
+                      Foreground="#B91C1C" Margin="0,0,18,6" />
           </WrapPanel>
 
-          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-            <Button Content="开始还原" Classes="primary" Command="{Binding StartRestoreCommand}"
-                    IsEnabled="{Binding CanRestore}" />
-            <Button Grid.Column="1" Content="取消" Classes="danger" Command="{Binding CancelCommand}"
-                    IsVisible="{Binding IsBusy}" Margin="10,0,0,0" />
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
-              <TextBlock Classes="muted" Text="并行度（仅 directory）" VerticalAlignment="Center" />
-              <TextBox Text="{Binding JobsText}" Width="56" FontSize="12" />
-            </StackPanel>
-            <TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center"
-                       Text="{Binding SelectedBackupCount, StringFormat='已选 {0} 份'}" />
+          <Border BorderBrush="#EEF1F6" BorderThickness="0,1,0,0" Padding="0,11,0,0">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+              <Button Classes="primary" Command="{Binding StartRestoreCommand}"
+                      IsEnabled="{Binding CanRestore}" MinWidth="116">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconRestore}" Width="13" Height="13" />
+                  <TextBlock Text="开始还原" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="1" Content="取消" Classes="danger" Command="{Binding CancelCommand}"
+                      IsVisible="{Binding IsBusy}" />
+              <TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center"
+                         Text="{Binding SelectedBackupCount, StringFormat='待还原 {0} 份备份'}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="card" Padding="18,14">
+        <Grid RowDefinitions="Auto,*" RowSpacing="10">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,*">
+            <Border Classes="icon-chip" Margin="0,0,9,0" VerticalAlignment="Center">
+              <PathIcon Data="{StaticResource IconList}" Width="13.5" Height="13.5" Foreground="#2563EB" />
+            </Border>
+            <TextBlock Grid.Column="1" Classes="h2" Text="还原任务" VerticalAlignment="Center" />
+            <Border Grid.Column="2" Classes="badge" Margin="8,0,0,0" VerticalAlignment="Center"
+                    IsVisible="{Binding HasJobs}">
+              <TextBlock Text="{Binding Jobs.Count}" FontSize="11" FontWeight="SemiBold" Foreground="#475569" />
+            </Border>
           </Grid>
-        </StackPanel>
+
+          <Border Grid.Row="1" BorderBrush="#E8EDF5" BorderThickness="1" CornerRadius="9"
+                  ClipToBounds="True" MaxHeight="200" IsVisible="{Binding HasJobs}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Jobs}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:JobItem">
+                    <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="10,8">
+                      <Grid ColumnDefinitions="*,76,64" RowDefinitions="Auto,Auto">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="#0F172A"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="{Binding StatusBrush}"
+                                   FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding DurationText}" Foreground="#475569"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+
+                        <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,3,0,0">
+                          <TextBlock Text="{Binding ProgressText}" Classes="muted"
+                                     IsVisible="{Binding IsRunning}" />
+                          <TextBlock Text="{Binding Message}" FontSize="11.5" Foreground="#DC2626"
+                                     TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+
+          <Border Grid.Row="1" Classes="flat" IsVisible="{Binding !HasJobs}" MinHeight="120">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" Margin="12">
+              <Border Classes="empty-icon" Width="38" Height="38" CornerRadius="10" HorizontalAlignment="Center">
+                <PathIcon Data="{StaticResource IconList}" Width="17" Height="17" Foreground="#2563EB" />
+              </Border>
+              <TextBlock Text="暂无还原任务" FontSize="13" FontWeight="SemiBold"
+                         Foreground="#334155" HorizontalAlignment="Center" />
+              <TextBlock Text="勾选上方备份并确认目标库名后点击「开始还原」；目标库非空时会先弹窗确认"
+                         Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320" />
+            </StackPanel>
+          </Border>
+        </Grid>
       </Border>
 
-      <Border Classes="card">
-        <StackPanel Spacing="10">
-          <TextBlock Classes="h2" Text="还原任务" />
-
-          <ItemsControl ItemsSource="{Binding Jobs}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:JobItem">
-                <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="6,9">
-                  <Grid ColumnDefinitions="260,90,90,*">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="{Binding StatusBrush}"
-                               VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding DurationText}" HorizontalAlignment="Right"
-                               VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="3" Margin="12,0,0,0">
-                      <TextBlock Text="{Binding ProgressText}" Classes="muted" IsVisible="{Binding IsRunning}" />
-                      <TextBlock Text="{Binding Message}" FontSize="11" Foreground="#DC2626"
-                                 TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
-                    </StackPanel>
-                  </Grid>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-
-          <StackPanel IsVisible="{Binding !HasJobs}" HorizontalAlignment="Center" Spacing="6" Margin="0,18,0,10">
-            <TextBlock Text="▤" FontSize="22" Foreground="#CBD5E1" HorizontalAlignment="Center" />
-            <TextBlock Text="勾选备份并设置目标库名后点击「开始还原」，目标库非空时会先让你确认"
-                       Classes="muted" HorizontalAlignment="Center" />
-          </StackPanel>
-        </StackPanel>
-      </Border>
-
-    </StackPanel>
-  </ScrollViewer>
+    </Grid>
+  </Grid>
 </UserControl>

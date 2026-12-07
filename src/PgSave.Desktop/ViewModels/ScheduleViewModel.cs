@@ -26,6 +26,8 @@ public partial class ScheduleViewModel : ObservableObject
         _settings = settings;
         _session = session;
         _sink = sink;
+        Schedules.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasSchedules));
+        _session.SelectionChanged += (_, _) => OnPropertyChanged(nameof(SelectionHint));
         Reload();
     }
 
@@ -81,6 +83,8 @@ public partial class ScheduleViewModel : ObservableObject
     public bool IsInterval => SelectedFrequency == "每 N 小时";
 
     public bool HasSelection => Selected is not null;
+
+    public bool HasSchedules => Schedules.Count > 0;
 
     public string SelectionHint => _session.SelectedDatabases.Count == 0
         ? "当前没有勾选数据库"
@@ -275,6 +279,7 @@ public partial class ScheduleViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(HasSchedules));
         OnPropertyChanged(nameof(SelectionHint));
         Selected = Schedules.FirstOrDefault(item => item.Id == selectedId) ?? Schedules.FirstOrDefault();
     }

@@ -5,38 +5,50 @@
              x:DataType="vm:SettingsViewModel">
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="12" MaxWidth="780" HorizontalAlignment="Stretch">
+    <StackPanel Spacing="14" MaxWidth="820" HorizontalAlignment="Stretch">
 
       <Border Classes="card">
-        <StackPanel Spacing="14">
-          <TextBlock Classes="h2" Text="常规" />
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Classes="icon-chip" VerticalAlignment="Center">
+              <PathIcon Data="{StaticResource IconSettings}" Width="14" Height="14" Foreground="#2563EB" />
+            </Border>
+            <StackPanel Spacing="1" VerticalAlignment="Center">
+              <TextBlock Classes="h2" Text="常规与默认偏好" />
+              <TextBlock Classes="muted" Text="设置新任务的默认输出目录、客户端工具路径及常驻行为" />
+            </StackPanel>
+          </StackPanel>
 
           <StackPanel>
             <TextBlock Classes="label" Text="默认备份目录" />
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
               <TextBox Text="{Binding BackupRoot}" Watermark="选择存放备份的根目录" />
-              <Button Grid.Column="1" Content="浏览" Classes="ghost" Command="{Binding BrowseBackupRootCommand}" />
-              <Button Grid.Column="2" Content="打开" Classes="ghost" Command="{Binding OpenBackupFolderCommand}" />
+              <Button Grid.Column="1" Content="浏览" Classes="ghost" MinWidth="72"
+                      Command="{Binding BrowseBackupRootCommand}" />
+              <Button Grid.Column="2" Content="打开目录" Classes="ghost" MinWidth="84"
+                      Command="{Binding OpenBackupFolderCommand}" />
             </Grid>
           </StackPanel>
 
           <StackPanel>
-            <TextBlock Classes="label" Text="PostgreSQL 客户端 bin 目录（留空自动探测）" />
+            <TextBlock Classes="label" Text="PostgreSQL 客户端 bin 目录（留空时自动探测系统环境）" />
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
               <TextBox Text="{Binding PgBinDirectory}" Watermark="如 C:/Program Files/PostgreSQL/17/bin" />
-              <Button Grid.Column="1" Content="浏览" Classes="ghost" Command="{Binding BrowsePgBinCommand}" />
-              <Button Grid.Column="2" Content="自动检测" Classes="ghost" Command="{Binding DetectToolsCommand}" />
+              <Button Grid.Column="1" Content="浏览" Classes="ghost" MinWidth="72"
+                      Command="{Binding BrowsePgBinCommand}" />
+              <Button Grid.Column="2" Content="自动检测" Classes="ghost" MinWidth="84"
+                      Command="{Binding DetectToolsCommand}" />
             </Grid>
           </StackPanel>
 
-          <Grid ColumnDefinitions="1.6*,1.2*,0.7*" ColumnSpacing="12">
+          <Grid ColumnDefinitions="1.6*,1.2*,0.75*" ColumnSpacing="12">
             <StackPanel Grid.Column="0">
-              <TextBlock Classes="label" Text="默认格式" />
+              <TextBlock Classes="label" Text="默认备份格式" />
               <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}"
                         HorizontalAlignment="Stretch" />
             </StackPanel>
             <StackPanel Grid.Column="1">
-              <TextBlock Classes="label" Text="默认压缩" />
+              <TextBlock Classes="label" Text="默认压缩策略" />
               <ComboBox ItemsSource="{Binding Compressions}" SelectedItem="{Binding SelectedCompression}"
                         HorizontalAlignment="Stretch" />
             </StackPanel>
@@ -46,39 +58,52 @@
             </StackPanel>
           </Grid>
 
-          <CheckBox Content="关闭窗口时最小化到系统托盘（定时任务需要进程常驻）"
-                    IsChecked="{Binding MinimizeToTray}" FontSize="12" />
+          <Border Classes="flat" Padding="12,9">
+            <CheckBox Content="关闭主窗口时最小化到系统托盘（保持后台常驻以继续执行定时备份任务）"
+                      IsChecked="{Binding MinimizeToTray}" />
+          </Border>
 
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-            <Button Content="保存设置" Classes="primary" Command="{Binding SaveCommand}" />
-            <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="muted"
-                       VerticalAlignment="Center" TextWrapping="Wrap" />
-          </Grid>
+          <Border BorderBrush="#EEF1F6" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <Button Content="保存设置" Classes="primary" Command="{Binding SaveCommand}" MinWidth="104" />
+              <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="muted"
+                         VerticalAlignment="Center" TextWrapping="Wrap" />
+            </Grid>
+          </Border>
         </StackPanel>
       </Border>
 
       <Border Classes="card">
-        <StackPanel Spacing="10">
-          <TextBlock Classes="h2" Text="关于" />
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Classes="icon-chip" VerticalAlignment="Center">
+              <PathIcon Data="{StaticResource IconShield}" Width="14" Height="14" Foreground="#2563EB" />
+            </Border>
+            <TextBlock Classes="h2" Text="关于与安全说明" VerticalAlignment="Center" />
+          </StackPanel>
 
-          <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
-            <TextBlock Grid.Row="0" Classes="muted" Text="版本" VerticalAlignment="Center" />
-            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding VersionText}" VerticalAlignment="Center" />
+          <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Grid.Row="0" Classes="muted" Text="当前版本" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding VersionText}"
+                       FontWeight="Medium" Foreground="#0F172A" VerticalAlignment="Center" />
 
-            <TextBlock Grid.Row="1" Classes="muted" Text="配置文件" VerticalAlignment="Center" />
-            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="{Binding ConfigDirectory}" VerticalAlignment="Center"
-                         TextTrimming="CharacterEllipsis" />
-              <Button Content="打开" Classes="ghost" FontSize="11" Padding="8,2"
+            <TextBlock Grid.Row="1" Classes="muted" Text="配置目录" VerticalAlignment="Center" />
+            <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <TextBlock Text="{Binding ConfigDirectory}" Foreground="#334155"
+                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="1" Content="打开文件夹" Classes="subtle"
                       Command="{Binding OpenConfigFolderCommand}" />
-            </StackPanel>
+            </Grid>
 
-            <TextBlock Grid.Row="2" Classes="muted" Text="项目主页" VerticalAlignment="Center" />
-            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RepositoryUrl}" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="2" Classes="muted" Text="项目仓库" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RepositoryUrl}"
+                       Foreground="#2563EB" VerticalAlignment="Center" />
           </Grid>
 
-          <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="11.5"
-                     Text="密码不会写入配置文件；需要免交互时使用环境变量 PGPASSWORD 或 ~/.pgpass。" />
+          <Border Classes="flat" Padding="12,9" Margin="0,2,0,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="11.5"
+                       Text="安全提示：数据库连接密码仅保存在当前进程内存中，不会写入任何本地配置文件。如需无人值守或 CLI 免密执行，请配置系统环境变量 PGPASSWORD 或 ~/.pgpass。" />
+          </Border>
         </StackPanel>
       </Border>
 
